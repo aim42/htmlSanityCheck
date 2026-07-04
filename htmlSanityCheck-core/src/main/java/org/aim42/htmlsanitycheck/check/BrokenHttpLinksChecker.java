@@ -8,14 +8,19 @@ import org.aim42.htmlsanitycheck.html.HtmlPage;
 import org.aim42.htmlsanitycheck.tools.Web;
 import org.aim42.net.TrustAllCertificates;
 
+import java.io.File;
 import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.net.UnknownHostException;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -45,6 +50,12 @@ class BrokenHttpLinksChecker extends Checker {
     private Set<String> hrefSet;
     private Set<Pattern> excludes;
 
+    // issue #442: persistent cache for external http link checks
+    private final boolean cacheEnabled;
+    private final HttpLinkCache linkCache; // null when caching is disabled
+    private final Path cacheFile;          // null when caching is disabled
+    private final Duration cacheTtl;
+
 
     BrokenHttpLinksChecker(Configuration pConfig) {
         super(pConfig);
@@ -53,6 +64,28 @@ class BrokenHttpLinksChecker extends Checker {
         warningCodes = getMyConfig().getHttpWarningCodes();
         successCodes = getMyConfig().getHttpSuccessCodes();
         setExcludes(getMyConfig().getExcludes());
+
+        cacheEnabled = getMyConfig().isHttpLinkCacheEnabled();
+        if (cacheEnabled) {
+            cacheTtl = Duration.ofMinutes(ttlMinutesOrDefault(getMyConfig()));
+            cacheFile = resolveCacheFile(getMyConfig());
+            linkCache = HttpLinkCache.load(cacheFile);
+            log.debug("http link cache enabled: {} entries loaded from {}", linkCache.size(), cacheFile);
+        } else {
+            cacheTtl = Duration.ZERO;
+            cacheFile = null;
+            linkCache = null;
+        }
+    }
+
+    private static int ttlMinutesOrDefault(Configuration config) {
+        Integer minutes = config.getHttpLinkCacheTtlMinutes();
+        return (minutes != null && minutes > 0) ? minutes : 7 * 24 * 60;
+    }
+
+    private static Path resolveCacheFile(Configuration config) {
+        File configured = config.getHttpLinkCacheFile();
+        return configured != null ? configured.toPath() : CacheLocations.defaultHttpLinkCachePath();
     }
 
     @Override
@@ -140,6 +173,16 @@ class BrokenHttpLinksChecker extends Checker {
     }
 
     private void checkHttpLinkWithRetry(URL url, String href) {
+        // issue #442: skip the network round-trip if we have a fresh cached result
+        if (cacheEnabled) {
+            Optional<HttpLinkCacheEntry> cached = linkCache.lookup(href, cacheTtl, Instant.now());
+            if (cached.isPresent()) {
+                log.trace("http link cache hit for '{}': {}", href, cached.get().getStatusCode());
+                reproduceFindingFromCache(href, cached.get().getStatusCode());
+                return;
+            }
+        }
+
         String problem;
         try {
             HttpURLConnection firstConnection = getNewURLConnection(url);
@@ -151,6 +194,7 @@ class BrokenHttpLinksChecker extends Checker {
             // issues 218 and 219: some web servers respond with 403 or 405
             // when given HEAD requests. Therefore, try to GET
             if (successCodes.contains(responseCode)) {
+                recordInCache(href, responseCode);
                 return;
             }
             // issue 244: special case for redirects
@@ -163,6 +207,7 @@ class BrokenHttpLinksChecker extends Checker {
                     problem = String.format("Warning: %s returned statuscode %d, new location: %s", href, responseCode, newLocation);
                     getCheckingResults().addFinding(new Finding(problem));
                 }
+                recordInCache(href, responseCode);
             }
             // in case of errors or warnings,
             // try again with GET.
@@ -173,6 +218,7 @@ class BrokenHttpLinksChecker extends Checker {
                 secondConnection.disconnect();
 
                 if (successCodes.contains(finalResponseCode)) {
+                    recordInCache(href, finalResponseCode);
                     return;
                 }
                 // issue 219: some servers (e.g. w3.org, amazon, linux.die.net) answer
@@ -197,6 +243,7 @@ class BrokenHttpLinksChecker extends Checker {
 
                 problem += String.format(" %s returned statuscode %d.", href, responseCode);
                 getCheckingResults().addFinding(new Finding(problem));
+                recordInCache(href, finalResponseCode);
             }
 
             // cleanup firstConnection
@@ -207,6 +254,45 @@ class BrokenHttpLinksChecker extends Checker {
         } catch (IOException exception) {
             Finding someException = new Finding("exception " + exception + " with href=" + href);
             getCheckingResults().addFinding(someException);
+        }
+    }
+
+    private void recordInCache(String href, int statusCode) {
+        if (cacheEnabled) {
+            linkCache.recordIfCacheable(href, statusCode, Instant.now());
+        }
+    }
+
+    /**
+     * Re-create the finding for a cached status code, mirroring the live
+     * categorization. Redirect targets are not cached, so a cached 3xx yields
+     * only a generic redirect warning (without the new location).
+     */
+    private void reproduceFindingFromCache(String href, int statusCode) {
+        if (successCodes.contains(statusCode)) {
+            return;
+        }
+        String problem;
+        if (Web.HTTP_REDIRECT_CODES.contains(statusCode)) {
+            problem = String.format("Warning: %s returned statuscode %d, redirect (cached).", href, statusCode);
+        } else if (warningCodes.contains(statusCode)) {
+            problem = String.format("Warning: %s returned statuscode %d.", href, statusCode);
+        } else if (errorCodes.contains(statusCode)) {
+            problem = String.format("Error: %s returned statuscode %d.", href, statusCode);
+        } else {
+            problem = String.format("Error: Unknown or unclassified response code: %s returned statuscode %d.", href, statusCode);
+        }
+        getCheckingResults().addFinding(new Finding(problem));
+    }
+
+    /**
+     * Persist the http link cache once, after all pages have been checked.
+     */
+    @Override
+    public void finishRun() {
+        if (cacheEnabled && linkCache != null) {
+            linkCache.save(cacheFile);
+            log.debug("http link cache saved to {} ({} entries)", cacheFile, linkCache.size());
         }
     }
 

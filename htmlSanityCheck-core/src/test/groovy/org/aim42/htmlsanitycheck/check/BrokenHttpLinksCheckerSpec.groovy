@@ -7,8 +7,15 @@ import org.aim42.htmlsanitycheck.html.HtmlPage
 import org.wiremock.integrations.testcontainers.WireMockContainer
 import spock.lang.Shared
 import spock.lang.Specification
+import spock.lang.TempDir
 import spock.lang.Unroll
 
+import java.lang.reflect.Field
+import java.lang.reflect.Proxy
+import java.nio.file.Files
+import java.nio.file.Path
+import java.time.Duration
+import java.time.Instant
 import java.util.regex.Pattern
 
 // see end-of-file for license information
@@ -19,6 +26,9 @@ class BrokenHttpLinksCheckerSpec extends Specification {
 
     private Configuration myConfig
     static private int port
+
+    @TempDir
+    Path tmpDir
 
     @Shared
     WireMockContainer wireMockServer = new WireMockContainer("wiremock/wiremock:3.9.1-1")
@@ -33,13 +43,24 @@ class BrokenHttpLinksCheckerSpec extends Specification {
 
     /* executed before every single spec */
     def setup() {
-        myConfig = new Configuration()
+        // reset the checker's static per-run dedup map so each test starts fresh
+        // (otherwise a href checked by an earlier test is skipped here)
+        resetStaticLinkCount()
+        // disable the http link cache (issue #442) so these tests stay hermetic
+        // and always exercise the live network path against WireMock
+        myConfig = Configuration.builder().httpLinkCacheEnabled(false).build()
         // The link tests below address the local WireMock container via localhost.
         // The checker flags localhost/127.0.0.1 as a suspicious environment dependency,
         // so suppress that warning for the common case; the dedicated localhost-warning
         // test uses its own configuration with the warning enabled.
         myConfig.ignoreLocalhost = true
         brokenHttpLinksChecker = new BrokenHttpLinksChecker(myConfig)
+    }
+
+    private static void resetStaticLinkCount() {
+        Field countField = BrokenHttpLinksChecker.getDeclaredField("count")
+        countField.setAccessible(true)
+        ((Map) countField.get(null)).clear()
     }
 
     /** executed once after all specs are executed **/
@@ -243,7 +264,7 @@ class BrokenHttpLinksCheckerSpec extends Specification {
         htmlPage = new HtmlPage(HTML)
         Set<Pattern> excludes = [Pattern.compile("(http|https)://exclude-this-(host|url).*(:\\d+)?(/.+)?"),
                                  Pattern.compile("(http|https)://exclude-also-this-(host|url).(com|org)(:\\d+)?(/.+)?")]
-        Configuration config = Configuration.builder().excludes(excludes).build()
+        Configuration config = Configuration.builder().excludes(excludes).httpLinkCacheEnabled(false).build()
         BrokenHttpLinksChecker brokenHttpLinksChecker = new BrokenHttpLinksChecker(config)
 
         when: "page is checked"
@@ -344,6 +365,65 @@ class BrokenHttpLinksCheckerSpec extends Specification {
 
         where:
         statusCode << [403, 405]
+    }
+
+    // issue #442: http link cache integration
+
+    private BrokenHttpLinksChecker cachingChecker(Path cacheFile) {
+        Configuration config = Configuration.builder()
+                .httpLinkCacheEnabled(true)
+                .httpLinkCacheFile(cacheFile.toFile())
+                .build()
+        return new BrokenHttpLinksChecker(config)
+    }
+
+    def "http link cache: a successful check is persisted on finishRun"() {
+        given: "a checker with caching enabled, pointing at a temp cache file"
+        Path cacheFile = tmpDir.resolve("http-link-cache.tsv")
+        BrokenHttpLinksChecker checker = cachingChecker(cacheFile)
+        String good = "http://google.com:$port"
+        htmlPage = new HtmlPage("""$HtmlConst.HTML_HEAD <a href="${good}">g</a> $HtmlConst.HTML_END """)
+
+        when: "the page is checked and the run is finished"
+        checker.performCheck(htmlPage)
+        checker.finishRun()
+
+        then: "the cache file was written and contains the checked url"
+        Files.exists(cacheFile)
+        cacheFile.toFile().text.contains(good)
+    }
+
+    def "http link cache: a fresh cached status short-circuits the network"() {
+        given: "a pre-populated cache marking a would-be-good url as 404"
+        Path cacheFile = tmpDir.resolve("http-link-cache.tsv")
+        String url = "http://google.com:$port"
+        long nowSec = Instant.now().epochSecond
+        cacheFile.toFile().text = "# htmlSanityCheck http-link-cache v1\n${nowSec}\t404\t${url}\n"
+        BrokenHttpLinksChecker checker = cachingChecker(cacheFile)
+        htmlPage = new HtmlPage("""$HtmlConst.HTML_HEAD <a href="${url}">g</a> $HtmlConst.HTML_END """)
+
+        when: "the page is checked"
+        SingleCheckResults collector = checker.performCheck(htmlPage)
+
+        then: "the finding comes from the cached 404, not from the live (200) response"
+        collector.findings.size() == 1
+        collector.findings[0].whatIsTheProblem.contains("404")
+    }
+
+    def "http link cache: an expired entry is ignored and re-checked live"() {
+        given: "a cache entry older than the default TTL marking a good url as 404"
+        Path cacheFile = tmpDir.resolve("http-link-cache.tsv")
+        String url = "http://google.com:$port"
+        long staleSec = Instant.now().minus(Duration.ofDays(8)).epochSecond
+        cacheFile.toFile().text = "# htmlSanityCheck http-link-cache v1\n${staleSec}\t404\t${url}\n"
+        BrokenHttpLinksChecker checker = cachingChecker(cacheFile)
+        htmlPage = new HtmlPage("""$HtmlConst.HTML_HEAD <a href="${url}">g</a> $HtmlConst.HTML_END """)
+
+        when: "the page is checked"
+        SingleCheckResults collector = checker.performCheck(htmlPage)
+
+        then: "the stale cache entry is ignored and the live check reports no problem"
+        collector.nrOfProblems() == 0
     }
 
 

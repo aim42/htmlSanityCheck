@@ -23,6 +23,7 @@ class AllChecksRunnerTest {
                 .sourceDir(tmpFile.parentFile)
                 .sourceDocuments([tmpFile] as Set)
                 .checksToExecute(checkerClasses)
+                .httpLinkCacheEnabled(false)// issue #442: keep full-run tests hermetic
                 .build()
         AllChecksRunner allChecksRunner = new AllChecksRunner(config)
         return allChecksRunner

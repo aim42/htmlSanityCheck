@@ -96,6 +96,19 @@ class HscCommand implements Runnable {
             description = "JUnit output style: FLAT (all files in one directory, default) or HIERARCHICAL (mirrors source structure)")
     Configuration.JunitOutputStyle junitOutputStyle
 
+    // issue #442: persistent cache for external http link checks
+    @Option(names = ["--http-link-cache"], negatable = true,
+            description = "Cache external http link check results across runs (default: true)")
+    boolean httpLinkCacheEnabled = true
+
+    @Option(names = ["--http-link-cache-ttl-minutes"],
+            description = "Time-to-live for cached http link results, in minutes (default: 10080)")
+    int httpLinkCacheTtlMinutes = 7 * 24 * 60
+
+    @Option(names = ["--http-link-cache-file"],
+            description = "Override the http link cache file location (default: an OS cache dir)")
+    String httpLinkCacheFile
+
     @Parameters(index = "0", arity = "0..1", description = "base directory (default: current directory)")
     File srcDir = new File(".").getAbsoluteFile()
 
@@ -182,6 +195,9 @@ class HscCommand implements Runnable {
                     .checksToExecute(AllCheckers.CHECKER_CLASSES)
                     .excludes(hscCommand.excludes as Set)
                     .junitOutputStyle(hscCommand.junitOutputStyle)
+                    .httpLinkCacheEnabled(hscCommand.httpLinkCacheEnabled)
+                    .httpLinkCacheTtlMinutes(hscCommand.httpLinkCacheTtlMinutes)
+                    .httpLinkCacheFile(hscCommand.httpLinkCacheFile ? new File(hscCommand.httpLinkCacheFile) : null)
                     .build()
 
             // if we have no valid configuration, abort with exception

@@ -72,6 +72,20 @@ class HtmlSanityCheckTask extends DefaultTask {
     @Input
     boolean ignoreIPAddresses = false
 
+    // issue #442: persistent cache for external http link checks
+    // java primitives must not be marked as @Optional
+    @Input
+    boolean httpLinkCacheEnabled = true
+
+    // time-to-live for cached http link results, in minutes; default one week
+    @Input
+    int httpLinkCacheTtlMinutes = 7 * 24 * 60
+
+    // optional override for the cache file location (defaults to an OS cache dir)
+    @Optional
+    @Input
+    String httpLinkCacheFile
+
     // shall certain http status codes be treated differently from the standard?
     @Optional
     @Input
@@ -197,6 +211,10 @@ See ${checkingResultsDir} for a detailed report."""
 
                 .ignoreLocalhost(ignoreLocalHost)
                 .ignoreIPAddresses(ignoreIPAddresses)
+
+                .httpLinkCacheEnabled(httpLinkCacheEnabled)
+                .httpLinkCacheTtlMinutes(httpLinkCacheTtlMinutes)
+                .httpLinkCacheFile(httpLinkCacheFile ? new File(httpLinkCacheFile) : null)
 
                 .checksToExecute(checkerClasses)
                 .excludes(excludes.stream().map(Pattern::compile).collect(Collectors.toSet()))
