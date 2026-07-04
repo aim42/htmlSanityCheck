@@ -116,6 +116,36 @@ public class HtmlSanityCheckMojo extends AbstractMojo {
     private boolean ignoreIPAddresses;
 
     /**
+     * (optional) Enable the persistent cache for external http link checks (issue #442).
+     * <p>
+     * Type: Boolean.
+     * <p>
+     * Default: true.
+     */
+    @Parameter(defaultValue = "true")
+    private boolean httpLinkCacheEnabled;
+
+    /**
+     * (optional) Time-to-live for cached http link results, in minutes.
+     * <p>
+     * Type: Integer.
+     * <p>
+     * Default: 10080 (one week).
+     */
+    @Parameter(defaultValue = "10080")
+    private int httpLinkCacheTtlMinutes;
+
+    /**
+     * (optional) Override the http link cache file location.
+     * <p>
+     * Type: String.
+     * <p>
+     * Default: an OS-specific cache directory.
+     */
+    @Parameter
+    private String httpLinkCacheFile;
+
+    /**
      * (optional) Additional HTTP response codes treated as warning.
      * <p>
      * Type: List.
@@ -303,6 +333,10 @@ public class HtmlSanityCheckMojo extends AbstractMojo {
 
                 .ignoreLocalhost(ignoreLocalHost)
                 .ignoreIPAddresses(ignoreIPAddresses)
+
+                .httpLinkCacheEnabled(httpLinkCacheEnabled)
+                .httpLinkCacheTtlMinutes(httpLinkCacheTtlMinutes)
+                .httpLinkCacheFile(httpLinkCacheFile != null ? new File(httpLinkCacheFile) : null)
 
                 .checksToExecute(checkerClasses)
                 .junitOutputStyle(junitOutputStyle)

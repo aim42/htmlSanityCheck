@@ -97,6 +97,12 @@ public class AllChecksRunner {
                     performChecksForOneFile(file));
         }
 
+        // give every checker a chance to finalize run-scoped state,
+        // e.g. persist the http link cache (issue #442)
+        for (Checker checker : checkers) {
+            checker.finishRun();
+        }
+
         // after all checks, stop the timer...
         resultsForAllPages.stopTimer();
 

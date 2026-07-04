@@ -61,6 +61,15 @@ public abstract class Checker {
      */
     protected abstract SingleCheckResults check(final HtmlPage pageToCheck);
 
+    /**
+     * Optional per-run teardown hook, called once by the runner after all pages
+     * have been checked. Default implementation does nothing; checkers that hold
+     * run-scoped state (e.g. a persistent cache) may override it.
+     */
+    public void finishRun() {
+        // no-op by default
+    }
+
 }
 
 /*======================================================================

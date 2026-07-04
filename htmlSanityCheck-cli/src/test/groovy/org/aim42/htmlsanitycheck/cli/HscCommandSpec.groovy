@@ -74,9 +74,10 @@ class HscCommandSpec extends Specification {
         when:
         HscCommand.main(args)
 
-        then:
-        errContent.toString().contains("Usage: hsc")
-        errContent.toString().contains("Check HTML files for Sanity")
+        then: "the unrecognized -h option is reported on stderr"
+        // -h is intentionally not a help option (see exit-code-2 expectation above);
+        // picocli reports it as unknown and suggests the closest matching options
+        errContent.toString().contains("Unknown option: '-h'")
     }
 
     @Unroll

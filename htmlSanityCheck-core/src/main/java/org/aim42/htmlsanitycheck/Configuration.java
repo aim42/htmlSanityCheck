@@ -89,6 +89,15 @@ public class Configuration {
     Set<String> indexFilenames = defaultIndexFilenames();
     @Builder.Default
     JunitOutputStyle junitOutputStyle = JunitOutputStyle.FLAT;
+    // issue #442: persistent cache for external http link checks
+    @Getter(AccessLevel.NONE)
+    @Builder.Default
+    Boolean httpLinkCacheEnabled = true;
+    // time-to-live in minutes; default one week (7 * 24 * 60)
+    @Builder.Default
+    Integer httpLinkCacheTtlMinutes = 7 * 24 * 60;
+    // null => use the OS-specific default location, see CacheLocations
+    File httpLinkCacheFile;
 
     /*
      * Explanation for configuring http status codes:
@@ -119,6 +128,9 @@ public class Configuration {
         this.junitOutputStyle = JunitOutputStyle.FLAT;// FLAT for backwards compatibility
 
         this.checksToExecute = AllCheckers.CHECKER_CLASSES;
+
+        this.httpLinkCacheEnabled = true;// issue #442: cache external link checks
+        this.httpLinkCacheTtlMinutes = 7 * 24 * 60;// re-check cached links after a week
     }
 
     private static Set<String> defaultIndexFilenames() {
@@ -221,5 +233,9 @@ public class Configuration {
 
     public boolean isIgnoreIPAddresses() {
         return ignoreIPAddresses != null && ignoreIPAddresses;
+    }
+
+    public boolean isHttpLinkCacheEnabled() {
+        return httpLinkCacheEnabled != null && httpLinkCacheEnabled;
     }
 }
