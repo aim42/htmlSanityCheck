@@ -14,7 +14,10 @@ jobs:
     with:
       # SonarQube requires JDK 17 or higher
       java-version: '17'
-      run-sonar: ${{ github.repository == 'aim42/htmlSanityCheck' }}
+      # Dependabot PRs run with a read-only token and no access to SONAR_TOKEN,
+      # so the Sonar step would always fail "Not authorized". They also never
+      # touch our own source, which is all Sonar analyses, so skip it for them.
+      run-sonar: ${{ github.repository == 'aim42/htmlSanityCheck' && github.actor != 'dependabot[bot]' }}
     secrets:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
