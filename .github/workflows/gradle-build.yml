@@ -92,7 +92,10 @@ jobs:
 
       - name: 'Publish Test Results'
         uses: EnricoMi/publish-unit-test-result-action@v2
-        if: always()
+        # Dependabot PRs run with a read-only token and cannot create the
+        # check run / PR comment this action needs, so it fails "Test Results"
+        # on every bot PR. Skip it for them; it still runs on our own work.
+        if: ${{ always() && github.actor != 'dependabot[bot]' }}
         with:
           files: |
             **/build/test-results/**/*.xml
