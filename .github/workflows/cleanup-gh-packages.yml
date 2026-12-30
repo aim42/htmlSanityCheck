@@ -3,6 +3,8 @@ name: Cleanup orphaned GH Packages
 # Removes htmlsanitycheck-* SNAPSHOT versions on GitHub Packages whose branch
 # no longer exists on origin AND that are older than ORPHAN_RETENTION_DAYS.
 # Release versions (anything not ending in -SNAPSHOT) are never touched.
+# The clean develop snapshot "<htmlSanityCheckVersion>-SNAPSHOT" has no backing
+# branch slug and is protected explicitly (see the keep-set step below).
 
 on:
   schedule:
@@ -42,6 +44,21 @@ jobs:
               | grep -v '^HEAD$' \
               | tr '/' '-'
           )
+
+          # The develop branch publishes a clean "<htmlSanityCheckVersion>-SNAPSHOT" (no branch
+          # slug), e.g. 2.0.0-rc5-SNAPSHOT. Its derived slug (the version without -SNAPSHOT) matches
+          # no branch name, so it would be wrongly treated as orphaned. Protect it explicitly by
+          # adding that slug, read robustly from gradle.properties, to the keep set.
+          develop_snapshot_slug="$(
+            grep -E '^[[:space:]]*htmlSanityCheckVersion[[:space:]]*=' gradle.properties \
+              | head -1 | cut -d= -f2- | tr -d '[:space:]'
+          )"
+          if [[ -n "${develop_snapshot_slug}" ]]; then
+            active_slugs+=("${develop_snapshot_slug}")
+            echo "::notice::protecting develop snapshot: ${develop_snapshot_slug}-SNAPSHOT (slug ${develop_snapshot_slug})"
+          else
+            echo "::warning::could not read htmlSanityCheckVersion from gradle.properties; develop snapshot not protected"
+          fi
 
           now_epoch=$(date -u +%s)
           retention_seconds=$(( ORPHAN_RETENTION_DAYS * 86400 ))
