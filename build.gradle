@@ -238,9 +238,29 @@ configure(subprojects) {
 
     java {
         toolchain {
-            languageVersion = JavaLanguageVersion.of(8)
+            languageVersion = JavaLanguageVersion.of(17)
         }
         withSourcesJar()
+    }
+
+    // The build and test toolchain is JDK 17 (needed for JUnit 6, modern Sonar and
+    // current tooling), but the *published* artifacts stay byte-code and API compatible
+    // with Java 8. Only the main sources are constrained to Java 8; test sources compile
+    // and run on JDK 17, so they may use newer APIs and test frameworks.
+    tasks.named('compileJava') {
+        options.release = 8
+    }
+    tasks.named('compileGroovy') {
+        sourceCompatibility = '8'
+        targetCompatibility = '8'
+    }
+
+    // Some Spock test helpers reflect into JDK internals (e.g. the test DNS resolver
+    // accesses java.net.InetAddress#impl). JDK 17's module system blocks that deep
+    // reflection by default, so open the required package to the unnamed module for
+    // the test JVM. Tests always run on the JDK 17 toolchain, so this flag is safe.
+    tasks.withType(Test).configureEach {
+        jvmArgs += ['--add-opens', 'java.base/java.net=ALL-UNNAMED']
     }
 
     publishing {

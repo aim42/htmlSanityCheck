@@ -4,14 +4,11 @@ import org.aim42.htmlsanitycheck.Configuration
 import org.aim42.htmlsanitycheck.collect.SingleCheckResults
 import org.aim42.htmlsanitycheck.html.HtmlConst
 import org.aim42.htmlsanitycheck.html.HtmlPage
-import org.aim42.htmlsanitycheck.test.dns.CustomHostNameResolver
 import org.wiremock.integrations.testcontainers.WireMockContainer
 import spock.lang.Shared
 import spock.lang.Specification
 import spock.lang.Unroll
 
-import java.lang.reflect.Field
-import java.lang.reflect.Proxy
 import java.util.regex.Pattern
 
 // see end-of-file for license information
@@ -28,49 +25,26 @@ class BrokenHttpLinksCheckerSpec extends Specification {
             .withMappingFromResource("mappings.json")
             .withExposedPorts(8080)
 
-    @Shared
-    CustomHostNameResolver customHostNameResolver = new CustomHostNameResolver()
-
     /** executed once before all specs are executed **/
     def setupSpec() {
         wireMockServer.start()
         port = wireMockServer.getMappedPort(8080)
-        registerCustomDnsResolver()
     }
 
     /* executed before every single spec */
     def setup() {
         myConfig = new Configuration()
+        // The link tests below address the local WireMock container via localhost.
+        // The checker flags localhost/127.0.0.1 as a suspicious environment dependency,
+        // so suppress that warning for the common case; the dedicated localhost-warning
+        // test uses its own configuration with the warning enabled.
+        myConfig.ignoreLocalhost = true
         brokenHttpLinksChecker = new BrokenHttpLinksChecker(myConfig)
     }
 
     /** executed once after all specs are executed **/
     def cleanupSpec() {
         wireMockServer.stop()
-    }
-
-    // Custom method to register the DNS resolver
-    private void registerCustomDnsResolver() {
-        try {
-            Field implField = InetAddress.class.getDeclaredField("impl")
-            implField.setAccessible(true)
-            Object currentImpl = implField.get(null)
-
-            Proxy newImpl = (Proxy) Proxy.newProxyInstance(
-                    currentImpl.getClass().getClassLoader(),
-                    currentImpl.getClass().getInterfaces(),
-                    (proxy, method, args) -> {
-                        if ("lookupAllHostAddr".equals(method.getName()) && args.length == 1 && args[0] instanceof String) {
-                            return customHostNameResolver.resolve((String) args[0])
-                        }
-                        return method.invoke(currentImpl, args)
-                    }
-            )
-
-            implField.set(null, newImpl)
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to register custom DNS resolver", e)
-        }
     }
 
     def "empty page has no errors"() {
@@ -91,7 +65,7 @@ class BrokenHttpLinksCheckerSpec extends Specification {
     def "one syntactically correct http URL is ok"() {
         given: "an HTML page with a single correct anchor/link"
         String HTML = """$HtmlConst.HTML_HEAD 
-                <a href="http://google.com:$port">google</a>
+                <a href="http://localhost:$port">google</a>
                 $HtmlConst.HTML_END """
 
         htmlPage = new HtmlPage(HTML)
@@ -124,15 +98,15 @@ class BrokenHttpLinksCheckerSpec extends Specification {
         collector.nrOfProblems() == 0
 
         where:
-        goodUrl << ["http://junit.org:$port/junit4",
-                    "http://plumelib.org:$port/plume-util",
-                    "http://people.csail.mit.edu:$port/cpacheco"
+        goodUrl << ["http://localhost:$port/junit4",
+                    "http://localhost:$port/plume-util",
+                    "http://localhost:$port/cpacheco"
         ]
     }
 
     def "single bad link is identified as problem"() {
         given: "an HTML page with a single (bad) link"
-        String badhref = "http://arc42.org:$port/ui98jfuhenu87djch"
+        String badhref = "http://localhost:$port/ui98jfuhenu87djch"
         String HTML = """$HtmlConst.HTML_HEAD 
                 <a href="${badhref}">nonexisting arc42 link</a>
                 $HtmlConst.HTML_END """
@@ -152,7 +126,7 @@ class BrokenHttpLinksCheckerSpec extends Specification {
      */
     def "amazon does not deliver 405 statuscode for links that really exist"() {
         given: "an HTML page with a single (good) amazon link"
-        String goodAmazonLink = "http://www.amazon.com:$port/dp/B01A2QL9SS"
+        String goodAmazonLink = "http://localhost:$port/dp/B01A2QL9SS"
         String HTML = """$HtmlConst.HTML_HEAD 
                 <a href="${goodAmazonLink}">Amazon</a>
                 $HtmlConst.HTML_END """
@@ -171,7 +145,7 @@ class BrokenHttpLinksCheckerSpec extends Specification {
 
     def "bad amazon link is identified as problem"() {
         given: "an HTML page with a single (good) amazon link"
-        String badAmazonLink = "https://www.amazon.com:$port/dp/4242424242"
+        String badAmazonLink = "https://localhost:$port/dp/4242424242"
         String HTML = """$HtmlConst.HTML_HEAD 
                 <a href="${badAmazonLink}">Amazon</a>
                 $HtmlConst.HTML_END """
@@ -188,7 +162,7 @@ class BrokenHttpLinksCheckerSpec extends Specification {
     @Unroll
     def 'bad link #badLink is recognized as such'() {
         given: "an HTML page with a single (broken) link"
-        String goodURL = "http://mock.codes$port/${badLink}"
+        String goodURL = "http://localhost:$port/${badLink}"
         String HTML = """$HtmlConst.HTML_HEAD 
                 <a href="${goodURL}">${badLink}</a>
                 $HtmlConst.HTML_END """
@@ -209,7 +183,7 @@ class BrokenHttpLinksCheckerSpec extends Specification {
     def 'redirects are recognized and their new location is contained in warning message'() {
         given: "the old arc42 (http!) page "
         String HTML = """$HtmlConst.HTML_HEAD 
-                <a href="http://arc42.de:$port/old"></a>
+                <a href="http://localhost:$port/old"></a>
                 $HtmlConst.HTML_END """
 
         htmlPage = new HtmlPage(HTML)
@@ -236,8 +210,12 @@ class BrokenHttpLinksCheckerSpec extends Specification {
 
         htmlPage = new HtmlPage(HTML)
 
+        and: "a checker that does NOT ignore localhost, so the suspicious-dependency warning fires"
+        Configuration localhostConfig = new Configuration()
+        BrokenHttpLinksChecker localhostChecker = new BrokenHttpLinksChecker(localhostConfig)
+
         when: "page is checked"
-        SingleCheckResults collector = brokenHttpLinksChecker.performCheck(htmlPage)
+        SingleCheckResults collector = localhostChecker.performCheck(htmlPage)
 
         then: "warning is given"
 
@@ -274,7 +252,7 @@ class BrokenHttpLinksCheckerSpec extends Specification {
 
     def 'check same URLs only once'() {
         given: "HTML pages with same targets"
-        String goodAmazonLink = "http://www.amazon.com:$port/dp/B01A2QL9SS"
+        String goodAmazonLink = "http://localhost:$port/dp/B01A2QL9SS"
         String HTML = """$HtmlConst.HTML_HEAD 
                 <a href="${goodAmazonLink}">Amazon</a>
                 $HtmlConst.HTML_END """
@@ -328,8 +306,8 @@ class BrokenHttpLinksCheckerSpec extends Specification {
 
         where:
         link                                     | result
-        "http://arc42.de:$port/dubious"          | "Warning"
-        "http://arc42.de:$port/undef-returncode" | "Error"
+        "http://localhost:$port/dubious"          | "Warning"
+        "http://localhost:$port/undef-returncode" | "Error"
     }
 
 
