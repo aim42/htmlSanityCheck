@@ -10,7 +10,7 @@ Basic information on creating a Maven Plugin is described in the https://maven.a
 
 [source, java]
 ----
-include::{maven-plugin-source-path}/htmlSanityCheck/maven/HtmlSanityCheckMojo.java[tag=maven-plugin-implementation]
+include::{maven-plugin-source-path}/htmlsanitycheck/maven/HtmlSanityCheckMojo.java[tag=maven-plugin-implementation]
 ----
 
 
