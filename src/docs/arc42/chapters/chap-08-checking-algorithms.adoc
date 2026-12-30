@@ -125,8 +125,13 @@ See issues #252 (false positives), and #253 (deep links shall be checked)
 
 [small]#Addresses requirement {xrefRequirementsRequiredChecks} (R-9).#
 
-Problem here are networking issues, latency and HTTP return codes.
-This checker is planned but currently not implemented.
+Checks external `http` and `https` links by requesting them and evaluating the returned status code.
+The main problems here are networking issues, latency and ambiguous HTTP return codes.
+
+Some servers reject `HEAD` requests with `403` or `405`, so a link that fails the initial `HEAD` request is re-checked with a `GET` before it is reported.
+To reduce latency and spurious failures from transient responses, results are cached between runs.
+Transient status codes (`403`, `429` and all `5xx`) are never cached and are always re-checked.
+Find the rationale and configuration of the cache in the design decisions chapter.
 
 [[IllegalLinkChecker]]
 ==== IllegalLinkChecker

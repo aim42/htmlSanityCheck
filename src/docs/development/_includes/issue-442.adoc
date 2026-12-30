@@ -1,0 +1,26 @@
+:filename: development/issue-442.adoc
+include::../../_common.adoc[]
+
+== {issue-closed} Persistent HTTP Link Cache (442)
+
+
+https://github.com/aim42/htmlSanityCheck/issues/442[Issue 442]
+asks for a cache of external HTTP link checks, so that repeated runs do not re-request every link and transient server hiccups do not turn into spurious findings.
+
+=== Approach
+
+HSC keeps a per-user cache of link check results between runs.
+For every checked URL the cache records the HTTP status code and the time it was last checked.
+On the next run a link whose cached entry is younger than the configured time-to-live is served from the cache instead of hitting the network.
+
+The cache is stored as a tab-separated file in an OS-specific cache directory.
+It is written once at the end of a run, via a temporary file and an atomic rename, so an interrupted run cannot corrupt it.
+
+To make sure the cache never hides a real problem, only definitive results are stored.
+Transient status codes -- `403`, `429` and all `5xx` -- are never cached and are re-checked on every run.
+
+=== Configuration
+
+Caching is enabled by default with a time-to-live of one week (`10080` minutes).
+It can be tuned or switched off through the `httpLinkCacheEnabled`, `httpLinkCacheTtlMinutes` and `httpLinkCacheFile` options of the Gradle and Maven plugins.
+The command-line interface exposes the same settings as `--http-link-cache` (negatable), `--http-link-cache-ttl-minutes` and `--http-link-cache-file`.

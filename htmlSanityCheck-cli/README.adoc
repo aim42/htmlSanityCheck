@@ -105,6 +105,25 @@ Type: Boolean
 +
 Default: `false`
 
+`--http-link-cache` / `--no-http-link-cache` (optional):: Cache external HTTP link check results across runs.
+Non-cacheable responses (403, 429 and all 5xx) are always re-checked.
++
+Type: Boolean
++
+Default: `true`
+
+`--http-link-cache-ttl-minutes` <value> (optional):: Time-to-live for cached HTTP link results, in minutes.
++
+Type: Integer
++
+Default: `10080`
+
+`--http-link-cache-file` <value> (optional):: Override the HTTP link cache file location.
++
+Type: String
++
+Default: an OS-specific cache directory
+
 `--checkerClasses` <...> (optional):: The set of checker classes to be executed.
 +
 Type: List
