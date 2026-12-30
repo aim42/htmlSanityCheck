@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           # git-versioning derives the project version from the current branch;
           # the default fetch-depth: 1 leaves HEAD detached without a branch ref
