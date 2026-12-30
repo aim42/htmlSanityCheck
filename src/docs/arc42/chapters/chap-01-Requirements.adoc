@@ -139,5 +139,5 @@ A file... ref can be an internal link, or a URI without a protocol...
 
 * https://www.ietf.org/rfc/rfc2396.txt[IETF RFC-2396 on URI Syntax]: The
 fundamental reference!
-* https://www.w3.org/TR/html401/struct/links.html#h-12.2.4[W3C HTML Reference]
+* https://html.spec.whatwg.org/multipage/links.html[WHATWG HTML Reference on Links]
 * https://en.wikipedia.org/wiki/URI_scheme#Generic_syntax[Wikipedia on URI-Schemes]
