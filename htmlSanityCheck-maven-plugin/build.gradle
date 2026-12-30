@@ -18,8 +18,8 @@ dependencies {
     implementation("org.apache.maven.plugin-tools:maven-plugin-annotations:${mavenPluginToolsVersion}")
 
     testImplementation libs.junit.jupiter
-    testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.12.2"
-    // Explicit Launcher Version to override Gradle default
+    // Explicit launcher to override the Gradle default; version aligned with JUnit via the catalog.
+    testRuntimeOnly libs.junit.platform.launcher
     testImplementation 'org.assertj:assertj-core:3.27.6'
 }
 
