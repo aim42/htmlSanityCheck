@@ -174,7 +174,20 @@ class BrokenHttpLinksChecker extends Checker {
 
                 if (successCodes.contains(finalResponseCode)) {
                     return;
-                } else if (warningCodes.contains(finalResponseCode)) {
+                }
+                // issue 219: some servers (e.g. w3.org, amazon, linux.die.net) answer
+                // automated HEAD *and* GET requests with 403 (Forbidden) or 405
+                // (Method Not Allowed), although the link is perfectly valid in a
+                // browser. A 403/405 that even persists for the GET retry is therefore
+                // very likely a false positive (bot protection / disallowed method),
+                // not a broken link, and must NOT be reported as broken.
+                if (finalResponseCode == HttpURLConnection.HTTP_FORBIDDEN
+                        || finalResponseCode == HttpURLConnection.HTTP_BAD_METHOD) {
+                    log.info("Ignoring statuscode {} for '{}' (issue 219: likely bot/HEAD protection, not a broken link)",
+                            finalResponseCode, href);
+                    return;
+                }
+                if (warningCodes.contains(finalResponseCode)) {
                     problem = "Warning:";
                 } else if (errorCodes.contains(finalResponseCode)) {
                     problem = "Error:";
