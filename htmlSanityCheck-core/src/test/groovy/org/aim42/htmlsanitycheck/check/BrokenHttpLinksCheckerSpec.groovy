@@ -177,7 +177,10 @@ class BrokenHttpLinksCheckerSpec extends Specification {
 
         where:
 
-        badLink << [400, 401, 403, 404, 405, 406, 408, 409, 410, 429, 431, 500, 501, 502, 504, 505, 506, 507]
+        // note: 403 and 405 are intentionally NOT listed here - see the
+        // regression test for issue 219 below, where they must NOT be reported
+        // as broken links.
+        badLink << [400, 401, 404, 406, 408, 409, 410, 429, 431, 500, 501, 502, 504, 505, 506, 507]
     }
 
     def 'redirects are recognized and their new location is contained in warning message'() {
@@ -308,6 +311,39 @@ class BrokenHttpLinksCheckerSpec extends Specification {
         link                                     | result
         "http://localhost:$port/dubious"          | "Warning"
         "http://localhost:$port/undef-returncode" | "Error"
+    }
+
+    /**
+     * Regression for issue 219 "avoid bad 403 and 405 results":
+     * some servers (w3.org, amazon, linux.die.net, ...) answer automated
+     * HEAD and GET requests with 403 (Forbidden) or 405 (Method Not Allowed),
+     * although the link is perfectly valid in a browser. Such persistent
+     * 403/405 responses are false positives and must NOT be reported as broken
+     * links (otherwise e.g. hsc's own self-check fails on valid links).
+     *
+     * @see <a href="https://github.com/aim42/htmlSanityCheck/issues/219">Issue 219</a>
+     */
+    @Unroll
+    def "regression 219: persistent statuscode #statusCode is not reported as broken"() {
+        given: "an HTML page with a link to a server that always answers with #statusCode"
+        String href = "http://localhost:$port/$statusCode"
+        String HTML = """$HtmlConst.HTML_HEAD
+                <a href="${href}">valid link behind bot/HEAD protection</a>
+                $HtmlConst.HTML_END """
+
+        htmlPage = new HtmlPage(HTML)
+
+        when: "page is checked"
+        SingleCheckResults collector = brokenHttpLinksChecker.performCheck(htmlPage)
+
+        then: "a single item is checked"
+        collector.nrOfItemsChecked == 1
+
+        and: "the link is NOT reported as a problem"
+        collector.nrOfProblems() == 0
+
+        where:
+        statusCode << [403, 405]
     }
 
 

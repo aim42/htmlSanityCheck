@@ -97,7 +97,7 @@
     {
       "request": {
         "method": "GET_OR_HEAD",
-        "urlPattern": "/(403 | dp/4242424242)"
+        "urlPattern": "/403"
       },
       "response": {
         "status": 403,
