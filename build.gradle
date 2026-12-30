@@ -24,11 +24,20 @@ allprojects {
     group = group
     version = htmlSanityCheckVersion
 
-    // Derive the version from the current Git ref so feature/bugfix branches publish under their own
-    // -SNAPSHOT coordinate and don't collide with each other or with release versions on GitHub Packages.
-    // Tags shaped 'v<version>' produce a release version; any other ref falls back to gradle.properties.
+    // Derive the version from the current Git ref so branches publish under their own -SNAPSHOT
+    // coordinate and don't collide with each other or with release versions on GitHub Packages.
+    //   - develop publishes a clean '<gradle.properties version>-SNAPSHOT' (no branch slug), i.e. a
+    //     SNAPSHOT of the upcoming release, which never collides with the eventual release coordinate.
+    //   - feature/bugfix branches publish under their own slugged '<ref>-SNAPSHOT' coordinate.
+    //   - Tags shaped 'v<version>' produce a release version; any other ref falls back to gradle.properties.
     gitVersioning.apply {
         refs {
+            branch('^develop$') {
+                // Double quotes: Groovy captures the gradle.properties value at config time (see the
+                // rev block below). git-versioning only substitutes its own placeholders (${ref}, ...),
+                // so a single-quoted literal would leak '${htmlSanityCheckVersion}' into the POM.
+                version = "${htmlSanityCheckVersion}-SNAPSHOT"
+            }
             branch('^(feature|bugfix)/.+') {
                 version = '${ref}-SNAPSHOT'
             }

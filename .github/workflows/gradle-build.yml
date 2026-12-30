@@ -31,13 +31,14 @@ jobs:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
   publish-gh-packages:
-    # Publish per-branch SNAPSHOTs to GitHub Packages so downstream consumers
-    # can pull a feature/bugfix branch before it merges. Only runs on push
-    # events to feature/bugfix branches (git-versioning's SNAPSHOT regex);
-    # develop and main fall through to the static gradle.properties version
-    # and would conflict with already-published releases.
+    # Publish SNAPSHOTs to GitHub Packages so downstream consumers can pull a branch
+    # before it merges. Runs on push events to develop and to feature/bugfix branches
+    # (git-versioning's SNAPSHOT refs): develop publishes a clean '<version>-SNAPSHOT',
+    # feature/bugfix publish their own slugged '<ref>-SNAPSHOT'. main falls through to
+    # the static gradle.properties version and would conflict with already-published
+    # releases, so it is deliberately excluded.
     needs: build-artifacts
-    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/heads/feature/') || startsWith(github.ref, 'refs/heads/bugfix/'))
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/develop' || startsWith(github.ref, 'refs/heads/feature/') || startsWith(github.ref, 'refs/heads/bugfix/'))
     runs-on: ubuntu-latest
     permissions:
       packages: write
