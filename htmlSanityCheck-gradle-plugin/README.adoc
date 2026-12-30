@@ -420,13 +420,15 @@ pluginManagement {
 }
 ----
 
-And select the development version in your `build.gradle`:
+And select the development version in your `build.gradle`.
+A push to `develop` publishes a clean `<version>-SNAPSHOT` following the upcoming release version from `gradle.properties` (currently `2.0.0-rc5-SNAPSHOT`).
+Feature and bugfix branches publish their own slugged `<branch>-SNAPSHOT` instead.
 
 .build.gradle
 [source,groovy,subs="attributes+"]
 ----
 plugins {
-    id 'org.aim42.{project}' version 'develop-SNAPSHOT'
+    id 'org.aim42.{project}' version '2.0.0-rc5-SNAPSHOT'
 }
 ----
 

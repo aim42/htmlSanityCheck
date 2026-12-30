@@ -215,6 +215,20 @@ For sharing a development branch with downstream consumers before a release, pus
 This publishes all four artifacts (core, cli, gradle-plugin, maven-plugin) under the lowercase GA coordinates `org.aim42.htmlsanitycheck:htmlsanitycheck-*`.
 Consumers configure their build to read from the same repository — see the development-versions section of the xref:../manual/30_gradle-plugin.adoc[Gradle plugin] or xref:../manual/40_maven-plugin.adoc[Maven plugin] documentation.
 
+[NOTE]
+====
+A push to `develop`, or to a `feature/*` or `bugfix/*` branch, publishes a snapshot to GitHub Packages automatically through the `publish-gh-packages` CI job.
+The command above is therefore only needed for a local, manual publish.
+The published version depends on the branch:
+
+* `develop` publishes a clean `<version>-SNAPSHOT` derived from `gradle.properties` (currently `2.0.0-rc5-SNAPSHOT`), without a branch slug.
+* A `feature/*` or `bugfix/*` branch publishes a slugged snapshot such as `bugfix-429-maven-sourcedocs-optional-SNAPSHOT` (the `/` becomes `-`).
+
+Neither `main` nor tagged releases are published to GitHub Packages; releases are published to Maven Central instead.
+
+The `develop` snapshot is exempt from the orphaned-package housekeeping (see `cleanup-gh-packages.yml`): only slugged `feature/*` and `bugfix/*` snapshots are removed once their branch is gone on origin.
+====
+
 === Publish on Gradle Plugin Portal
 
 Set the respective credentials (cf. <<sec:prerequisits-gpp,GPP Prerequisites>>).
