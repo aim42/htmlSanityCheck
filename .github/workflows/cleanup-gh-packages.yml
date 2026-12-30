@@ -25,7 +25,7 @@ jobs:
       ORPHAN_RETENTION_DAYS: 28
       DRY_RUN: ${{ inputs.dry-run || 'false' }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
