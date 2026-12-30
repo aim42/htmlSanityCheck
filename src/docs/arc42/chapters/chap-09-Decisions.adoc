@@ -48,3 +48,24 @@ Primarily, we have used Jaro-Winkler strategy to find similarity.
 In 2024/2025 we decided to port HSC to plain Java, because in some environments the use of the Groovy-framework caused trouble.
 In some cases different versions of the Groovy environment used in Maven projekts resulted in an incompatibility that renders the build not working.
 Using plain Java in the core library and the Maven plugin, we get rid of all Groovy dependencies and therefore eliminate all version conflicts.
+
+=== Persistent HTTP Link Cache
+
+Checking external HTTP links is slow and unreliable.
+Every run pays the network latency for every link, and transient server responses (timeouts, rate limiting, temporary `5xx` errors) cause spurious findings.
+To reduce both problems, HSC keeps a persistent cache of external link check results between runs (see https://github.com/aim42/htmlSanityCheck/issues/442[Issue 442]).
+
+The cache stores, per URL, the observed HTTP status code and the time it was last checked.
+It is written as a simple tab-separated file inside an OS-specific cache directory.
+On the next run, a link whose cached result is younger than the configured time-to-live is not requested again, and its previous outcome is reproduced from the cache.
+
+Goals of this decision::
+Speed up repeated checks and reduce flaky failures, without ever hiding a genuinely broken link.
+
+Decision Criteria::
+* Transient responses must never be cached.
+Status codes `403`, `429` and all `5xx` are always re-checked, so a temporary outage cannot mask a real problem.
+* The cache must survive interrupted runs.
+It is written via a temporary file and an atomic rename.
+* The behavior must stay configurable.
+Caching is enabled by default with a one-week time-to-live, but both can be changed (or the cache disabled) per build.
