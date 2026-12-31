@@ -374,6 +374,9 @@ class BrokenHttpLinksCheckerSpec extends Specification {
                 .httpLinkCacheEnabled(true)
                 .httpLinkCacheFile(cacheFile.toFile())
                 .build()
+        // these tests address the local WireMock container via localhost;
+        // suppress the suspicious-localhost warning so it does not add findings
+        config.ignoreLocalhost = true
         return new BrokenHttpLinksChecker(config)
     }
 
@@ -381,7 +384,7 @@ class BrokenHttpLinksCheckerSpec extends Specification {
         given: "a checker with caching enabled, pointing at a temp cache file"
         Path cacheFile = tmpDir.resolve("http-link-cache.tsv")
         BrokenHttpLinksChecker checker = cachingChecker(cacheFile)
-        String good = "http://google.com:$port"
+        String good = "http://localhost:$port/junit4"
         htmlPage = new HtmlPage("""$HtmlConst.HTML_HEAD <a href="${good}">g</a> $HtmlConst.HTML_END """)
 
         when: "the page is checked and the run is finished"
@@ -396,7 +399,7 @@ class BrokenHttpLinksCheckerSpec extends Specification {
     def "http link cache: a fresh cached status short-circuits the network"() {
         given: "a pre-populated cache marking a would-be-good url as 404"
         Path cacheFile = tmpDir.resolve("http-link-cache.tsv")
-        String url = "http://google.com:$port"
+        String url = "http://localhost:$port/junit4"
         long nowSec = Instant.now().epochSecond
         cacheFile.toFile().text = "# htmlSanityCheck http-link-cache v1\n${nowSec}\t404\t${url}\n"
         BrokenHttpLinksChecker checker = cachingChecker(cacheFile)
@@ -413,7 +416,7 @@ class BrokenHttpLinksCheckerSpec extends Specification {
     def "http link cache: an expired entry is ignored and re-checked live"() {
         given: "a cache entry older than the default TTL marking a good url as 404"
         Path cacheFile = tmpDir.resolve("http-link-cache.tsv")
-        String url = "http://google.com:$port"
+        String url = "http://localhost:$port/junit4"
         long staleSec = Instant.now().minus(Duration.ofDays(8)).epochSecond
         cacheFile.toFile().text = "# htmlSanityCheck http-link-cache v1\n${staleSec}\t404\t${url}\n"
         BrokenHttpLinksChecker checker = cachingChecker(cacheFile)
