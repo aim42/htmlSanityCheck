@@ -18,6 +18,45 @@ public class FileCollector {
     }
 
     /**
+     * Single source of truth deciding whether a file name denotes an HTML file.
+     * Recognizes the {@code .html} and {@code .htm} suffixes (case-sensitive,
+     * as all current callers did before deduplication, see issue #111).
+     */
+    public static boolean isHtmlFileName(String fileName) {
+        return fileName.endsWith(".html") || fileName.endsWith(".htm");
+    }
+
+    /**
+     * Returns all HTML files in a given directory.
+     * (recursively looks in subdirectories)
+     *
+     * @param dir where to look for matching files
+     * @return all files with the appropriate extension, empty set if {@code dir}
+     * is {@code null}, does not exist or is not a directory
+     */
+    public static Set<File> getAllHtmlFilesFromDirectory(File dir) {
+        Set<File> files = new HashSet<>();
+        if (dir == null || !dir.exists() || !dir.isDirectory()) {
+            return files;
+        }
+
+        File[] foundFiles = dir.listFiles();
+        if (foundFiles != null) {
+            for (File file : foundFiles) {
+                if (file.isFile()) {
+                    if (isHtmlFileName(file.getName())) {
+                        files.add(file);
+                    }
+                } else if (file.isDirectory()) {
+                    files.addAll(getAllHtmlFilesFromDirectory(file));
+                }
+            }
+        }
+
+        return files;
+    }
+
+    /**
      * @return all configured image files as Set<File>
      */
     public static Set<File> getConfiguredImageFiles(File srcDir, Set<String> sourceDocs) {

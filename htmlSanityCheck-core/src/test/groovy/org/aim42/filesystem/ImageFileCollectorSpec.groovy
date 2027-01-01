@@ -35,6 +35,65 @@ class ImageFileCollectorSpec extends Specification {
     }
 
 
+    // we can identify html files (issue #111: single shared implementation)
+    def "Is HTML File"(String fileName, Boolean isHtml) {
+
+        expect:
+        FileCollector.isHtmlFileName(fileName) == isHtml
+
+        where:
+        fileName        | isHtml
+        "index.html"    | true
+        "index.htm"     | true
+        "/a/b/page.html"| true
+        "/a/b/page.htm" | true
+        "test.jpg"      | false
+        "readme.txt"    | false
+        "config.xml"    | false
+        "document.pdf"  | false
+        "noextension"   | false
+        // suffix matching is case-sensitive, as all callers were before dedup
+        "INDEX.HTML"    | false
+        "page.HTM"      | false
+    }
+
+    def "can get HTML files from directory (recursively)"() {
+        Set<File> collectedFiles
+
+        setup:
+        Set<String> htmlNames = ["root.html", "page.htm"]
+        Set<String> otherNames = ["readme.txt", "logo.png", "config.xml"]
+        htmlNames.each { new File(tempDir, it) << "<html></html>" }
+        otherNames.each { new File(tempDir, it) << "content" }
+        File subDir = new File(tempDir, "sub")
+        subDir.mkdirs()
+        new File(subDir, "nested.html") << "<html></html>"
+        new File(subDir, "ignored.md") << "content"
+
+        when:
+        collectedFiles = FileCollector.getAllHtmlFilesFromDirectory(tempDir)
+        Set<String> collectedFileNames = FileCollector.collectFileNamesFromFiles(collectedFiles)
+
+        then:
+        collectedFiles.size() == 3
+        collectedFileNames.contains("root.html")
+        collectedFileNames.contains("page.htm")
+        collectedFileNames.contains("nested.html")
+    }
+
+    def "getAllHtmlFilesFromDirectory tolerates null, missing and non-directory input"() {
+        expect:
+        FileCollector.getAllHtmlFilesFromDirectory(null).isEmpty()
+        FileCollector.getAllHtmlFilesFromDirectory(new File(tempDir, "does-not-exist")).isEmpty()
+
+        when:
+        File regularFile = new File(tempDir, "plain.html") << "<html></html>"
+
+        then:
+        FileCollector.getAllHtmlFilesFromDirectory(regularFile).isEmpty()
+    }
+
+
     def "can get Images From Directory"() {
         Set<File> collectedFiles
         File file
