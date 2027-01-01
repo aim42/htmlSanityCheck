@@ -254,6 +254,25 @@ public class HtmlPage {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * getAllIdStringsAndAnchorNames returns the union of all
+     * {@code id="xyz"} attributes (see {@link #getAllIdStrings()}) and all
+     * old-style named anchors {@code <a name="xyz">} (HTML4).
+     * <p>
+     * Both denote valid internal link targets for {@code <a href="#xyz">},
+     * so cross-reference checks must consider both (see GitHub issue #268).
+     *
+     * @return List&lt;String&gt; of all id values followed by all anchor names
+     */
+    public List<String> getAllIdStringsAndAnchorNames() {
+        List<String> result = new ArrayList<>(getAllIdStrings());
+        document.select("a[name]").stream()
+                .map(a -> a.attr("name"))
+                .filter(s -> !s.isEmpty())
+                .forEach(result::add);
+        return result;
+    }
+
 
 }
 /*========================================================================
