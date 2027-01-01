@@ -116,6 +116,42 @@ class MissingLocalResourcesCheckerSpec extends Specification {
         specialFile?.delete()
         tempDir?.deleteDir()
     }
+
+    /**
+     * Regression test for issue #342:
+     * AsciiDoctor can mangle an auto-generated anchor into an href like
+     * "../concepts/workflow.html#<em>catalog</em>". Such an href contains
+     * illegal URI characters ("<", ">") and used to make HSC throw an
+     * (Invalid)UriSyntaxException and abort the whole run.
+     * Since the fix (commits #342 "Handle < and > in URIs as invalid" and
+     * #392 "Drop InvalidUriSyntaxException") it must be reported, not thrown:
+     *  - MissingLocalResourcesChecker filters it out (not a local resource)
+     *  - BrokenCrossReferencesChecker reports it as illegal characters
+     * See https://github.com/aim42/htmlSanityCheck/issues/342
+     */
+    def "#342 emphasis-mangled href is reported, never throws"() {
+        given: "a page whose href carries AsciiDoctor-mangled emphasis in the fragment"
+        String mangledHref = '''<a href="../concepts/workflow.html#<em>catalog</em>">catalog</a>'''
+        String HTML = """$HtmlConst.HTML_HEAD $mangledHref $HtmlConst.HTML_END"""
+        htmlPage = new HtmlPage(HTML)
+
+        when: "the missing-local-resources checker runs on that page"
+        SingleCheckResults mlrResults = missingLocalResourcesChecker.performCheck(htmlPage)
+
+        then: "it neither throws nor treats the mangled href as a local resource"
+        noExceptionThrown()
+        mlrResults.nrOfProblems() == 0
+
+        when: "the broken-cross-references checker runs on the same page"
+        SingleCheckResults xrefResults =
+                new BrokenCrossReferencesChecker(myConfig).performCheck(htmlPage)
+
+        then: "it does not throw but reports the href as containing illegal characters"
+        noExceptionThrown()
+        xrefResults.nrOfProblems() == 1
+        xrefResults.findings.first().toString() ==
+                'link "../concepts/workflow.html#<em>catalog</em>" contains illegal characters'
+    }
 }
 
 /************************************************************************
