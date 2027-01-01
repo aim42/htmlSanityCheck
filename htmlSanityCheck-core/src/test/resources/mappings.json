@@ -241,6 +241,18 @@
     {
       "request": {
         "method": "GET_OR_HEAD",
+        "urlPattern": "/503"
+      },
+      "response": {
+        "status": 503,
+        "headers": {
+          "Content-Type": "text/plain"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET_OR_HEAD",
         "urlPattern": "/504"
       },
       "response": {
