@@ -175,6 +175,19 @@ class BrokenCrossReferencesCheckerTest {
         assertEquals( "expected zero finding", 0, collector.nrOfProblems())
     }
 
+    // GitHub issue #268: old-style named anchors (<a name="...">, HTML4)
+    // are valid internal link targets and must not be reported as missing.
+    @Test
+    void testLinkToNamedAnchorShallPass() {
+        check '''
+           <h1>dummy-heading-1</h1>
+           <a href="#Anchorname">link-to-named-anchor</a>
+           <a name="Anchorname">named anchor (HTML4 style)</a>
+        '''
+
+        assertEquals( "expected zero finding", 0, collector.nrOfProblems())
+    }
+
 }
 
 

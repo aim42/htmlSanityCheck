@@ -41,8 +41,9 @@ public class BrokenCrossReferencesChecker extends SuggestingChecker {
         hrefList = pageToCheck.getAllHrefStrings();
         hrefSet = new HashSet<>(hrefList);
 
-        // get list of all id="XYZ"
-        listOfIds = pageToCheck.getAllIdStrings();
+        // get list of all valid internal link targets: id="XYZ" attributes
+        // plus old-style named anchors <a name="XYZ"> (HTML4, see issue #268)
+        listOfIds = pageToCheck.getAllIdStringsAndAnchorNames();
 
         checkAllInternalLinks();
 

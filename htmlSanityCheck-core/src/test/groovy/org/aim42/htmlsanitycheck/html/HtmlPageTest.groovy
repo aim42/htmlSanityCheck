@@ -308,6 +308,27 @@ class HtmlPageTest {
     }
 
 
+    // GitHub issue #268: old-style named anchors (<a name="...">) must be
+    // collected alongside id="..." attributes as valid internal link targets.
+    @Test
+    void testGetAllIdStringsAndAnchorNames() {
+        String HTML_WITH_IDS_AND_NAMES = """$HTML_HEAD<body>
+                   <h2 id="aim42">aim42 Architecture Improvement</h3>
+                   <a name="Anchorname">a named anchor (HTML4 style)</a>
+                   <a name="SecondAnchor">another named anchor</a>
+              </body>
+           </html>"""
+
+        htmlPage = new HtmlPage(HTML_WITH_IDS_AND_NAMES)
+
+        List idStrings = htmlPage.getAllIdStrings()
+        assertEquals("expected only the id attribute", ['aim42'], idStrings)
+
+        List idsAndNames = htmlPage.getAllIdStringsAndAnchorNames()
+        def expected = ['aim42', 'Anchorname', 'SecondAnchor']
+        assertEquals("expected ids and anchor names: $expected", expected, idsAndNames)
+    }
+
     @Test
     void testGetIdStringsAndAllIds() {
         String HTML_WITH_A_TAGS_AND_ID = """$HTML_HEAD<body>
