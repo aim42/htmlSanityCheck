@@ -371,6 +371,64 @@ class BrokenHttpLinksCheckerSpec extends Specification {
         statusCode << [403, 405]
     }
 
+    /**
+     * Issue #270: a broken link that yields an http status code should surface
+     * the server's response message (reason phrase) next to the status code,
+     * so the finding carries a diagnostic hint instead of a bare number.
+     *
+     * @see <a href="https://github.com/aim42/htmlSanityCheck/issues/270">Issue 270</a>
+     */
+    def "finding for a broken link surfaces the http response message next to the status code"() {
+        given: "an HTML page with a link to a 400 (Bad Request) endpoint"
+        String badhref = "http://localhost:$port/400"
+        String HTML = """$HtmlConst.HTML_HEAD
+                <a href="${badhref}">bad request</a>
+                $HtmlConst.HTML_END """
+
+        htmlPage = new HtmlPage(HTML)
+
+        when: "page is checked"
+        SingleCheckResults collector = brokenHttpLinksChecker.performCheck(htmlPage)
+
+        then: "exactly one finding is reported"
+        collector.findings.size() == 1
+
+        and: "the finding contains the href, the status code and the reason phrase"
+        String problem = collector.findings[0].whatIsTheProblem
+        problem.contains(badhref)
+        problem.contains("400")
+        problem.contains("Bad Request")
+    }
+
+    /**
+     * Issue #270: an unknown (non-resolvable) host used to produce a bare
+     * "Unknown host with href=..." message, dropping the exception entirely.
+     * The finding must now retain the exception detail (class + message).
+     *
+     * @see <a href="https://github.com/aim42/htmlSanityCheck/issues/270">Issue 270</a>
+     */
+    def "finding for an unknown host retains the host and the exception detail"() {
+        given: "an HTML page linking to a non-resolvable host (.invalid TLD, RFC 2606)"
+        String badHost = "http://this-host-does-not-exist-270.invalid/"
+        String HTML = """$HtmlConst.HTML_HEAD
+                <a href="${badHost}">unknown host</a>
+                $HtmlConst.HTML_END """
+
+        htmlPage = new HtmlPage(HTML)
+
+        when: "page is checked"
+        SingleCheckResults collector = brokenHttpLinksChecker.performCheck(htmlPage)
+
+        then: "exactly one finding is reported"
+        collector.findings.size() == 1
+
+        and: "the finding names the unknown host and keeps the exception detail"
+        String problem = collector.findings[0].whatIsTheProblem
+        problem.contains("Unknown host")
+        problem.contains(badHost)
+        problem.contains("UnknownHostException")
+    }
+
     // issue #442: http link cache integration
 
     private BrokenHttpLinksChecker cachingChecker(Path cacheFile) {

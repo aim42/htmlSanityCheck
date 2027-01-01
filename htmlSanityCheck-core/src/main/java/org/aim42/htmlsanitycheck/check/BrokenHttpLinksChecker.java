@@ -241,7 +241,14 @@ class BrokenHttpLinksChecker extends Checker {
                     problem = "Error: Unknown or unclassified response code:";
                 }
 
-                problem += String.format(" %s returned statuscode %d.", href, responseCode);
+                // issue #270: surface the HTTP response message (reason phrase) next
+                // to the status code, where the server provides one, for easier diagnosis
+                String responseMessage = firstConnection.getResponseMessage();
+                if (responseMessage != null && !responseMessage.isEmpty()) {
+                    problem += String.format(" %s returned statuscode %d (%s).", href, responseCode, responseMessage);
+                } else {
+                    problem += String.format(" %s returned statuscode %d.", href, responseCode);
+                }
                 getCheckingResults().addFinding(new Finding(problem));
                 recordInCache(href, finalResponseCode);
             }
@@ -249,7 +256,10 @@ class BrokenHttpLinksChecker extends Checker {
             // cleanup firstConnection
             firstConnection.disconnect();
         } catch (UnknownHostException exception) {
-            Finding unknownHostFinding = new Finding("Unknown host with href=" + href);
+            // issue #270: retain the exception detail (class + message) instead of
+            // dropping it, so the finding explains *why* the host is unknown
+            Finding unknownHostFinding = new Finding(
+                    String.format("Unknown host with href=%s (%s)", href, exception));
             getCheckingResults().addFinding(unknownHostFinding);
         } catch (IOException exception) {
             Finding someException = new Finding("exception " + exception + " with href=" + href);
