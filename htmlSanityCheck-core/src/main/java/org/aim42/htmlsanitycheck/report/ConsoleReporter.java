@@ -6,7 +6,9 @@ import org.aim42.htmlsanitycheck.collect.PerRunResults;
 import org.aim42.htmlsanitycheck.collect.SingleCheckResults;
 import org.aim42.htmlsanitycheck.collect.SinglePageResults;
 
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 import java.util.function.Consumer;
 
 /**
@@ -32,21 +34,64 @@ public class ConsoleReporter extends Reporter {
     private static final String DOUBLE_DASH_LINE = String.join("", Collections.nCopies(50, "="));
     private static final String DASH_LINE = String.join("", Collections.nCopies(50, "-"));
 
+    /**
+     * thin "printing" step: receives each already-rendered line.
+     * Rendering (see {@link #render()}) never touches this sink, so the
+     * rendered content can be produced and asserted on without side effects.
+     */
     protected Consumer<String> printer = System.out::println; // NOSONAR(S106)
+
+    // collects the rendered report lines, so the content can be returned
+    private final List<String> renderedLines = new ArrayList<>();
 
     // from AllChecksRunner - create ConsoleReporter with PerRunResults
     public ConsoleReporter(PerRunResults runResults) {
         super(runResults);
     }
 
+    /**
+     * append a single rendered line to the report content.
+     * This is the only way the render methods emit output - they have no
+     * knowledge of where (or whether) the content is eventually printed.
+     */
+    private void line(String content) {
+        renderedLines.add(content);
+    }
+
+    /**
+     * Render the complete findings report into a String without any side
+     * effect (in particular without printing). This makes the rendering logic
+     * unit-testable: the returned value can be asserted on directly.
+     *
+     * @return the complete rendered report
+     */
+    public String render() {
+        renderedLines.clear();
+        // reuse the template method from the superclass; it calls the
+        // report* methods below, which only append to renderedLines
+        super.reportFindings();
+        return String.join(System.lineSeparator(), renderedLines);
+    }
+
+    /**
+     * Render the report and then print it, line by line, through the
+     * configured {@link #printer} sink. Printing is a thin step that is
+     * separate from the rendering done in {@link #render()}.
+     */
+    @Override
+    public void reportFindings() {
+        render();
+        renderedLines.forEach(printer);
+    }
+
     @Override
     public void initReport() {
         Long millis = runResults.checkingTookHowManyMillis();
 
-        printer.accept("********* HTML Sanity Check findings report *********");
-        printer.accept(String.format("created on %s by version %s", createdOnDate, ProductInformation.VERSION));
-        printer.accept(String.format("checking took %s msecs.", millis));
-        printer.accept("");
+        line("********* HTML Sanity Check findings report *********");
+        line(String.format("created on %s by version %s", createdOnDate, ProductInformation.VERSION));
+        line(String.format("checking took %s msecs.", millis));
+        line("");
     }
 
     @Override
@@ -56,56 +101,56 @@ public class ConsoleReporter extends Reporter {
         String pageStr = (totalNrOfPages() > 1) ? "pages" : "page";
         String issueStr = (totalNrOfFindings() > 1) ? "issues" : "issue";
 
-        printer.accept("Summary for all pages:");
-        printer.accept("======================");
-        printer.accept(String.format("checked %d items on %d %s,", totalNrOfChecks(), totalNrOfPages(), pageStr));
-        printer.accept(String.format("found %d %s, %d%% successful.", totalNrOfFindings(), issueStr, percentageSuccessful));
-        printer.accept(DASH_LINE);
+        line("Summary for all pages:");
+        line("======================");
+        line(String.format("checked %d items on %d %s,", totalNrOfChecks(), totalNrOfPages(), pageStr));
+        line(String.format("found %d %s, %d%% successful.", totalNrOfFindings(), issueStr, percentageSuccessful));
+        line(DASH_LINE);
     }
 
     @Override
     protected void reportPageSummary(SinglePageResults singlePageResults) {
-        printer.accept(String.format("Summary for file %s%n", singlePageResults.getPageFileName()));
-        printer.accept(String.format("page path  : %s", singlePageResults.getPageFilePath()));
-        printer.accept(String.format("page title : %s", singlePageResults.getPageTitle()));
-        printer.accept(String.format("page size  : %d bytes", singlePageResults.getPageSize()));
+        line(String.format("Summary for file %s%n", singlePageResults.getPageFileName()));
+        line(String.format("page path  : %s", singlePageResults.getPageFilePath()));
+        line(String.format("page title : %s", singlePageResults.getPageTitle()));
+        line(String.format("page size  : %d bytes", singlePageResults.getPageSize()));
     }
 
     @Override
     protected void reportPageFooter() {
-        printer.accept(DOUBLE_DASH_LINE);
+        line(DOUBLE_DASH_LINE);
     }
 
     @Override
     protected void reportSingleCheckSummary(SingleCheckResults singleCheckResults) {
-        printer.accept("\n");
-        printer.accept(DASH_LINE);
+        line("\n");
+        line(DASH_LINE);
 
-        printer.accept(String.format("Results for %s", singleCheckResults.getWhatIsChecked()));
-        printer.accept(String.format("%d %s checked,",
+        line(String.format("Results for %s", singleCheckResults.getWhatIsChecked()));
+        line(String.format("%d %s checked,",
                 singleCheckResults.getNrOfItemsChecked(), singleCheckResults.getSourceItemName()));
-        printer.accept(String.format("%d %s found.",
+        line(String.format("%d %s found.",
                 singleCheckResults.getNrOfIssues(), singleCheckResults.getTargetItemName()));
         printOptional(singleCheckResults.getGeneralRemark());
     }
 
     private void printOptional(String optional) {
         if (null != optional && !optional.equals("")) {
-            printer.accept(optional);
+            line(optional);
         }
     }
 
     @Override
     protected void reportSingleCheckDetails(SingleCheckResults singleCheckResults) {
         for (Finding finding : singleCheckResults.getFindings()) {
-            printer.accept(finding.toString());
+            line(finding.toString());
         }
-        printer.accept(DASH_LINE);
+        line(DASH_LINE);
     }
 
     @Override
     protected void closeReport() {
-        printer.accept("thanx for using HtmlSanityChecker.");
+        line("thanx for using HtmlSanityChecker.");
     }
 
 }
