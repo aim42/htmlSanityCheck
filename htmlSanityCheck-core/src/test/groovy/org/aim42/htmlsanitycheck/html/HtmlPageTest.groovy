@@ -15,18 +15,6 @@ import static org.junit.Assert.assertTrue
 
 class HtmlPageTest {
 
-    /**
-     * this file resides in git - so we can
-     * bake the filename into the tests
-     */
-    final static String FILENAME = 'file-to-test.html'
-
-    /**
-     * the local (relative) path to the test/resources directory
-     * is fix - so we can hardcode the name into the tests
-     */
-    final static String LOCAL_PATH = "/src/test/resources/"
-
     final static String HTML_HEAD = """<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"> <html><head></head>"""
 
 
@@ -43,6 +31,17 @@ class HtmlPageTest {
               <body>
                    <img src='test.jpg'/>
                    <img src='test.jpg'/>
+              </body>
+           </html>"""
+
+    final String HTML_WITH_FOUR_IMG_TAGS =
+            """$HTML_HEAD
+              <body>
+                   <h1>dummy-heading-1</h1>
+                   <img src="images/first.jpg" alt="first">
+                   <img src="images/second.png" alt="second">
+                   <img src="images/third.gif" alt="third">
+                   <img src="images/fourth.svg" alt="fourth">
               </body>
            </html>"""
 
@@ -121,14 +120,14 @@ class HtmlPageTest {
 
     @Test
     void testGetHtmlImgTagsFromFile() {
-        String userDir = System.getProperty("user.dir")
-        String filePath = userDir + LOCAL_PATH + FILENAME
+        // create the HTML file dynamically so the test does not depend on
+        // any committed fixture file on disk (see GitHub issue #119)
+        tmpFile.write(HTML_WITH_FOUR_IMG_TAGS)
 
-        // make sure the generated file exists...
-        assertTrue("file $filePath  does NOT exist (but should!)",
-                new File(filePath).exists())
+        assertTrue("file ${tmpFile.absolutePath} does NOT exist (but should!)",
+                tmpFile.exists())
 
-        htmlPage = new HtmlPage(new File(filePath))
+        htmlPage = new HtmlPage(tmpFile)
 
         List images = htmlPage.getAllImageTags()
         assertEquals("expected 4 images", 4, images.size())
