@@ -109,6 +109,9 @@ class HscCommand implements Runnable {
             description = "Override the http link cache file location (default: an OS cache dir)")
     String httpLinkCacheFile
 
+    @Option(names = ["-f", "--fail-on-errors"], description = "Fail On Error(s)")
+    boolean failOnErrors
+
     @Parameters(index = "0", arity = "0..1", description = "base directory (default: current directory)")
     File srcDir = new File(".").getAbsoluteFile()
 
@@ -198,6 +201,7 @@ class HscCommand implements Runnable {
                     .httpLinkCacheEnabled(hscCommand.httpLinkCacheEnabled)
                     .httpLinkCacheTtlMinutes(hscCommand.httpLinkCacheTtlMinutes)
                     .httpLinkCacheFile(hscCommand.httpLinkCacheFile ? new File(hscCommand.httpLinkCacheFile) : null)
+                    .failOnErrors(hscCommand.failOnErrors)
                     .build()
 
             // if we have no valid configuration, abort with exception
@@ -216,6 +220,11 @@ class HscCommand implements Runnable {
             var nrOfFindingsOnAllPages = allChecks.nrOfFindingsOnAllPages()
             logger.fine("Found ${nrOfFindingsOnAllPages} error(s) on all checked pages")
             logger.finer("Finishing HTML sanity check")
+
+            if (configuration.failOnErrors && nrOfFindingsOnAllPages > 0) {
+                System.err.println("Found ${nrOfFindingsOnAllPages} error(s) on all checked pages")
+                System.exit(1)
+            }
         }
     }
 
