@@ -49,7 +49,6 @@ public class SingleCheckResults implements CheckResults {
         this.generalRemark = "";
     }
 
-
     /**
      * Add a single finding to the collection.
      *
@@ -68,7 +67,6 @@ public class SingleCheckResults implements CheckResults {
     public void newFinding(String message, int nrOfOccurrences) {
         addFinding(new Finding(message), nrOfOccurrences);
     }
-
 
     /**
      * Add a single finding to the collection of Finding instances
@@ -112,7 +110,6 @@ public class SingleCheckResults implements CheckResults {
         nrOfIssues += nrOfIssuesToAdd;
     }
 
-
     /**
      * @return a description of what is checked
      */
@@ -120,7 +117,6 @@ public class SingleCheckResults implements CheckResults {
     public String description() {
         return whatIsChecked;
     }
-
 
     @Override
     public List<Finding> getFindings() {
@@ -135,14 +131,12 @@ public class SingleCheckResults implements CheckResults {
         return findings.stream().map(Finding::getWhatIsTheProblem).collect(Collectors.toList());
     }
 
-
     /**
      * @return (int) the nr of issues/findings found for this checkingResults.
      */
     public int nrOfProblems() {
         return nrOfIssues;
     }
-
 
     @Override
     public String toString() {
@@ -151,10 +145,9 @@ public class SingleCheckResults implements CheckResults {
                 findings.stream().map(Finding::toString).collect(Collectors.joining("\n    ")));
     }
 
-
 }
 
-/*=====================================================================
+/*======================================================================
  Copyright Gernot Starke and aim42 contributors
 
  Licensed under the Apache License, Version 2.0 (the "License");
@@ -169,5 +162,4 @@ public class SingleCheckResults implements CheckResults {
  either express or implied.
  See the License for the specific language governing permissions and
  limitations under the License.
- =====================================================================*/
-
+ ======================================================================*/

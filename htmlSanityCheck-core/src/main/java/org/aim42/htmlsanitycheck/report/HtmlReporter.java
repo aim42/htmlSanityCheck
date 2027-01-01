@@ -88,7 +88,6 @@ public class HtmlReporter extends Reporter {
         }
     }
 
-
     private void initWriterWithHtmlHeader() {
         write(
                 "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n" +
@@ -142,7 +141,6 @@ public class HtmlReporter extends Reporter {
         return sb.toString();
     }
 
-
     /*
      * copy CSS, JavaScript and image/icon files to the HTML output directory,
      *
@@ -158,7 +156,6 @@ public class HtmlReporter extends Reporter {
             }
         });
     }
-
 
     /*
     create and open a FileWriter to write the generated HTML
@@ -286,7 +283,6 @@ public class HtmlReporter extends Reporter {
     protected void reportPageSummary(SinglePageResults singlePageResults) {
         String pageID = CreateLinkUtil.convertToLink(singlePageResults.getPageFileName());
 
-
         write(String.format(
                 "%n%n<h1 id=\"%s\">Results for %s </h1>%n",
                 pageID, singlePageResults.getPageFileName()
@@ -384,7 +380,6 @@ public class HtmlReporter extends Reporter {
         return new File(outputFolder, HtmlReporter.REPORT_FILENAME);
     }
 
-
     @Override
     protected void closeReport() {
         try {
@@ -410,8 +405,7 @@ public class HtmlReporter extends Reporter {
 }
 
 /*======================================================================
-
-Copyright Gernot Starke and aim42 contributors
+ Copyright Gernot Starke and aim42 contributors
 
  Licensed under the Apache License, Version 2.0 (the "License");
  you may not use this file except in compliance with the License.

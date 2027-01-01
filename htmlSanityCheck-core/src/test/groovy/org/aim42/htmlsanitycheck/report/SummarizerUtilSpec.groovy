@@ -5,26 +5,6 @@ import org.aim42.htmlsanitycheck.collect.SingleCheckResults
 import org.aim42.htmlsanitycheck.collect.SinglePageResults
 import spock.lang.Specification
 
-/************************************************************************
- * This is free software - without ANY guarantee!
- *
- *
- * Copyright 2013, Dr. Gernot Starke, arc42.org
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *   http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- *
- *********************************************************************** */
-
 class SummarizerUtilSpec extends Specification {
 
     def "rounding to smaller unit"(int bigNumber, float smallNumber) {
@@ -42,10 +22,7 @@ class SummarizerUtilSpec extends Specification {
        11_234_560  |  11.23
     }
 
-
-
     def "CalculateSimpleSummarySpec"() {
-
 
         expect:
         SummarizerUtil.percentSuccessful(0, 0) == 100
@@ -88,7 +65,6 @@ class SummarizerUtilSpec extends Specification {
         pageResults.nrOfFindingsOnPage() == nrFindings
         pageResults.nrOfItemsCheckedOnPage() == nrChecks
 
-
         where:
         nrChecks | nrFindings
         0        | 0
@@ -99,7 +75,6 @@ class SummarizerUtilSpec extends Specification {
 
     }
 
-
     // helper method
     private static void setNrOfFindings(int nrOfFindings, SingleCheckResults scr) {
         Finding finding = new Finding("a finding")
@@ -109,3 +84,20 @@ class SummarizerUtilSpec extends Specification {
         }
     }
 }
+
+/*======================================================================
+ Copyright Gernot Starke and aim42 contributors
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+ http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
+ either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+ ======================================================================*/

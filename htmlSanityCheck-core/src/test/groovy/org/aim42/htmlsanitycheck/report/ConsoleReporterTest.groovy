@@ -12,7 +12,6 @@ import static org.junit.Assert.assertTrue
 
 // see end-of-file for license information
 
-
 class ConsoleReporterTest {
 
     Finding singleFinding
@@ -203,7 +202,6 @@ class ConsoleReporterTest {
         assertEquals("expected one finding", 1, reporter.totalNrOfFindings())
     }
 
-
     @Test
     void testOneFindingOneCheck() {
         singleCheckResults.addFinding(singleFinding)
@@ -213,7 +211,6 @@ class ConsoleReporterTest {
 
         assertEquals("Expect one finding", 1, reporter.totalNrOfFindings())
         assertEquals("Expect one check", 1, reporter.totalNrOfChecks())
-
 
     }
 
@@ -253,14 +250,12 @@ class ConsoleReporterTest {
         assertEquals(whatToExpect, expected, actual)
     }
 
-
     @Test
     void testOneFindingSixChecks() {
         singleCheckResults.addFinding(singleFinding)
         singleCheckResults.nrOfItemsChecked = 6
 
         addSingleCheckResultsToReporter(singleCheckResults)
-
 
         assertEquals("Expect one finding", 1, reporter.totalNrOfFindings())
         assertEquals("Expect six checks", 6, reporter.totalNrOfChecks())
@@ -298,3 +293,20 @@ class ConsoleReporterTest {
         reporter.addCheckingResultsForOnePage(spr)
     }
 }
+
+/*======================================================================
+ Copyright Gernot Starke and aim42 contributors
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+ http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
+ either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+ ======================================================================*/

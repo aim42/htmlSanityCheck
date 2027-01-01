@@ -15,7 +15,6 @@ import static org.junit.Assert.assertTrue
 
 // see end-of-file for license information
 
-
 class JUnitXmlReporterTest {
 
     Finding singleFinding
@@ -89,7 +88,6 @@ class JUnitXmlReporterTest {
 		assertEquals("Empty reporter has no JUnit results", 0, outputPath.listFiles().length)
     }
 
-
     @Test
     void testZeroChecks() {
         addSingleCheckResultsToReporter( singleCheckResults )
@@ -114,7 +112,6 @@ class JUnitXmlReporterTest {
         assertEquals("One testcase expected", 1, testsuite.testcase.size())
         assertEquals("One testcase failures expected", 1, testsuite.testcase.failure.size())
     }
-
 
     @Test
     void testOneFindingOneCheck() {
@@ -164,7 +161,6 @@ class JUnitXmlReporterTest {
         assertEquals("Expect one testcases", 1, testsuite.testcase.size())
         assertEquals("Expect three testcase failures", 3, testsuite.testcase.failure.size())
     }
-
 
     @Test
     void testOneFindingSixChecks() {
@@ -663,3 +659,20 @@ class JUnitXmlReporterTest {
         }
     }
 }
+
+/*======================================================================
+ Copyright Gernot Starke and aim42 contributors
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+ http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
+ either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+ ======================================================================*/

@@ -34,7 +34,6 @@ class ImageFileCollectorSpec extends Specification {
 
     }
 
-
     // we can identify html files (issue #111: single shared implementation)
     def "Is HTML File"(String fileName, Boolean isHtml) {
 
@@ -93,7 +92,6 @@ class ImageFileCollectorSpec extends Specification {
         FileCollector.getAllHtmlFilesFromDirectory(regularFile).isEmpty()
     }
 
-
     def "can get Images From Directory"() {
         Set<File> collectedFiles
         File file
@@ -117,9 +115,7 @@ class ImageFileCollectorSpec extends Specification {
             collectedFileNames.contains( fname )
         }
 
-
     }
-
 
     def "Collect image files from given directory"(Set<String> files, int imageFileCount) {
         Set<File> collectedFiles
@@ -136,7 +132,6 @@ class ImageFileCollectorSpec extends Specification {
         then:  // find the file we just created
         collectedFiles.size() == imageFileCount
 
-
         where:
 
         files                                | imageFileCount
@@ -145,7 +140,6 @@ class ImageFileCollectorSpec extends Specification {
         ["a.jpg", "b.txt"]                   | 1
         ["a.jpg", "b.jpg", "c.txt", "d.bmp"] | 3
     }
-
 
     def "if we configure just a directory all contained image files are taken"(
             Set dirsAndFiles,
@@ -156,7 +150,6 @@ class ImageFileCollectorSpec extends Specification {
         setup:
         emptyFileCollection = new HashSet<String>()
 
-
         when:
         DirAndFileCreator.createDirsAndFiles(dirsAndFiles, tempDir)
 
@@ -166,7 +159,6 @@ class ImageFileCollectorSpec extends Specification {
 
         then:
         collectedFiles.size() == imageFileCount //find the file we just created
-
 
         where:
         dirsAndFiles                   | imageFileCount
@@ -183,11 +175,10 @@ class ImageFileCollectorSpec extends Specification {
 
     }
 
-
 }
 
-/*========================================================================
- Copyright 2015 Gernot Starke and aim42 contributors
+/*======================================================================
+ Copyright Gernot Starke and aim42 contributors
 
  Licensed under the Apache License, Version 2.0 (the "License");
  you may not use this file except in compliance with the License.
@@ -197,10 +188,8 @@ class ImageFileCollectorSpec extends Specification {
 
  Unless required by applicable law or agreed to in writing, software
  distributed under the License is distributed on an
- "AS IS" BASIS,WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
  either express or implied.
  See the License for the specific language governing permissions and
  limitations under the License.
- ========================================================================*/
-
-
+ ======================================================================*/

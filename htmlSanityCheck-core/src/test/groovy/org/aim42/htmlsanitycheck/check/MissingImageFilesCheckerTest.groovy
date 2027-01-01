@@ -34,7 +34,6 @@ class MissingImageFilesCheckerTest {
     // logging stuff
     private final static Logger logger = LoggerFactory.getLogger(MissingImageFilesCheckerTest.class)
 
-
     @Before
     void setUp() {
 
@@ -51,7 +50,6 @@ class MissingImageFilesCheckerTest {
 
         logger.debug( "imagesDir: $imagesDir")
     }
-
 
     @Test
     void testCheckImageDirectoryExists() {
@@ -94,7 +92,6 @@ class MissingImageFilesCheckerTest {
 
     }
 
-
     @Test
     void testExistingImageIsFound() {
 
@@ -111,7 +108,6 @@ class MissingImageFilesCheckerTest {
 
         htmlPage = new HtmlPage(HTML_WITH_IMAGE)
 
-
         ConfigurationTestHelper.setSourceConfiguration(myConfig, tempImageFile.parentFile, [tempImageFile] as Set)
 
         checker = new MissingImageFilesChecker( myConfig)
@@ -125,8 +121,6 @@ class MissingImageFilesCheckerTest {
         assertEquals("expected $expected images, found $actual", expected, actual)
 
     }
-
-
 
     @Test
     void testCheckSingleImageWithMissingImage() {
@@ -235,8 +229,7 @@ class MissingImageFilesCheckerTest {
 	}
 }
 
-
-/*========================================================================
+/*======================================================================
  Copyright Gernot Starke and aim42 contributors
 
  Licensed under the Apache License, Version 2.0 (the "License");
@@ -247,8 +240,8 @@ class MissingImageFilesCheckerTest {
 
  Unless required by applicable law or agreed to in writing, software
  distributed under the License is distributed on an
- "AS IS" BASIS,WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
  either express or implied.
  See the License for the specific language governing permissions and
  limitations under the License.
- ========================================================================*/
+ ======================================================================*/

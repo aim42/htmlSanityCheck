@@ -33,7 +33,6 @@ import java.util.stream.Collectors;
  It does not include any checking functionality itself.
  */
 
-
 @Mojo(name = "sanity-check", defaultPhase = LifecyclePhase.VERIFY, requiresDependencyResolution = ResolutionScope.RUNTIME)
 public class HtmlSanityCheckMojo extends AbstractMojo {
 
@@ -46,7 +45,6 @@ public class HtmlSanityCheckMojo extends AbstractMojo {
      */
     @Parameter(defaultValue = "${project.build.directory}/reports/htmlSanityCheck/", required = true)
     private File checkingResultsDir;
-
 
     /**
      * (optional) Directory where the results are written to in JUnit XML format. JUnit XML can be read by many tools, including CI environments.
@@ -299,7 +297,6 @@ public class HtmlSanityCheckMojo extends AbstractMojo {
         }
     }
 
-
     void logBuildParameter(Configuration myConfig) {
         // Log build parameters
         getLog().info(String.join("", Collections.nCopies(70, "=")));
@@ -358,7 +355,7 @@ public class HtmlSanityCheckMojo extends AbstractMojo {
     }
 }
 
-/*========================================================================
+/*======================================================================
  Copyright Gernot Starke and aim42 contributors
 
  Licensed under the Apache License, Version 2.0 (the "License");
@@ -369,8 +366,8 @@ public class HtmlSanityCheckMojo extends AbstractMojo {
 
  Unless required by applicable law or agreed to in writing, software
  distributed under the License is distributed on an
- "AS IS" BASIS,WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
  either express or implied.
  See the License for the specific language governing permissions and
  limitations under the License.
- ========================================================================*/
+ ======================================================================*/

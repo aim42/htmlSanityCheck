@@ -9,7 +9,6 @@ import spock.lang.Specification
  */
 class CheckerCreatorSpec extends Specification {
 
-
     private Class[] params
 
     String pMethod
@@ -20,7 +19,6 @@ class CheckerCreatorSpec extends Specification {
         // ... takes HtmlPage as parameter
         params = [HtmlPage.class]
     }
-
 
     def "can create brokenCrossRefChecker instance"() {
         Checker oneChecker
@@ -38,7 +36,6 @@ class CheckerCreatorSpec extends Specification {
         pMethod == fullDeclaration
     }
 
-
     def "can create multiple checker instances"() {
         List<Checker> checkers
         Checker oneChecker
@@ -47,30 +44,25 @@ class CheckerCreatorSpec extends Specification {
         List<Class> checkerClazzes = [BrokenCrossReferencesChecker.class,
                                       DuplicateIdChecker.class]
 
-
         when:
         checkers = CheckerCreator.createCheckerClassesFrom(checkerClazzes, myConfig)
         then:
         checkers.size() == 2
-
 
         when:
         oneChecker = checkers.first()
         then:
         oneChecker instanceof BrokenCrossReferencesChecker
 
-
         when:
         pMethod = oneChecker.class.getMethod("performCheck", params)
         then:
         notThrown(NoSuchMethodException)
 
-
         when:
         oneChecker = checkers.last()
         then:
         oneChecker instanceof DuplicateIdChecker
-
 
         when:
         pMethod = oneChecker.class.getMethod("performCheck", params)
@@ -78,7 +70,6 @@ class CheckerCreatorSpec extends Specification {
         notThrown(NoSuchMethodException)
 
     }
-
 
     def "can create checker with correct supertype"(Class checkerClazz, Class superClazz) {
         Checker oneChecker
@@ -102,9 +93,7 @@ class CheckerCreatorSpec extends Specification {
         MissingAltInImageTagsChecker | Checker
         ImageMapChecker              | Checker
 
-
     }
-
 
     def "creating unknown checkers throws exception"() {
         when:
@@ -151,23 +140,19 @@ class CheckerCreatorSpec extends Specification {
     }
 }
 
-/************************************************************************
- * This is free software - without ANY guarantee!
- *
- *
- * Copyright Dr. Gernot Starke, arc42.org
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *   http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- *
- *********************************************************************** */
+/*======================================================================
+ Copyright Gernot Starke and aim42 contributors
 
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+ http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
+ either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+ ======================================================================*/

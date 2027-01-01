@@ -17,7 +17,6 @@ class HtmlPageTest {
 
     final static String HTML_HEAD = """<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"> <html><head></head>"""
 
-
     final String HTML_WITH_ONE_IMG_TAG =
             """$HTML_HEAD
               <body>
@@ -48,7 +47,6 @@ class HtmlPageTest {
     private File tmpFile
     private HtmlPage htmlPage
 
-
     @Before
     void setUp() {
         tmpFile = File.createTempFile("testfile", "html")
@@ -65,7 +63,6 @@ class HtmlPageTest {
 
     }
 
-
     @Test
     void testGetTwoImagesFromHtml() {
 
@@ -76,9 +73,7 @@ class HtmlPageTest {
         // should yield TWO image tags!
         assertEquals("TWO images expected", 2, images.size())
 
-
     }
-
 
     @Test
     void testGetOneImageFromHtml() {
@@ -116,7 +111,6 @@ class HtmlPageTest {
         assertEquals("two images expected", 2, images.size())
 
     }
-
 
     @Test
     void testGetHtmlImgTagsFromFile() {
@@ -232,7 +226,6 @@ class HtmlPageTest {
         assertEquals("id shall equal $HREF_ONE", HREF_ONE, bookmarks.first().getIdAttribute())
     }
 
-
     @Test
     void testAnchorsToStringList() {
         String HTML_WITH_A_TAGS_AND_ID = '''
@@ -284,7 +277,6 @@ class HtmlPageTest {
         assertEquals("expected 2 local resources", 2, localHrefStrings.size())
     }
 
-
     @Test
     void testGetManyIdStrings() {
         String HTML_WITH_A_TAGS_AND_ID = '''
@@ -306,7 +298,6 @@ class HtmlPageTest {
         def expected = ['aim42', 'aim43', 'aim44', 'aim45', 'aim46']
         assertEquals("expected $expected", expected, ids)
     }
-
 
     @Test
     void testGetIdStringsAndAllIds() {
@@ -367,10 +358,9 @@ class HtmlPageTest {
         }
     }
 
-
 }
 
-/*========================================================================
+/*======================================================================
  Copyright Gernot Starke and aim42 contributors
 
  Licensed under the Apache License, Version 2.0 (the "License");
@@ -381,9 +371,8 @@ class HtmlPageTest {
 
  Unless required by applicable law or agreed to in writing, software
  distributed under the License is distributed on an
- "AS IS" BASIS,WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
  either express or implied.
  See the License for the specific language governing permissions and
  limitations under the License.
- ========================================================================*/
-
+ ======================================================================*/

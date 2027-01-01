@@ -362,7 +362,80 @@ configure(subprojects) {
         useJUnitPlatform()
     }
 
+    // ---- License headers (#193) ----------------------------------------------
+    // The project carries its Apache-2.0 header as a decorative block at the END
+    // of every Java/Groovy source (see config/license/header.txt). These two tasks
+    // normalize and enforce that convention without any third-party plugin (the
+    // common header plugins only support top-of-file headers). Files adopted from
+    // third parties under a different license are excluded so their headers stay
+    // intact.
+    def licenseHeaderFile = rootProject.file('config/license/header.txt')
+    def licenseMarker = 'Licensed under the Apache License, Version 2.0'
+    def licenseExcludes = [
+            // MIT, Copyright (c) 2010 Ralph Allan Rice
+            'org/aim42/htmlsanitycheck/suggest/StringSimilarityServiceImplTest.java',
+            // Adapted third-party snippet from geekality.net (no aim42 copyright claim)
+            'org/aim42/net/TrustAllCertificates.java',
+    ]
+    def licenseSources = {
+        fileTree(projectDir).matching {
+            include 'src/main/**/*.java', 'src/main/**/*.groovy',
+                    'src/test/**/*.java', 'src/test/**/*.groovy'
+        }.filter { f ->
+            def rel = f.path.replace(File.separator, '/')
+            !licenseExcludes.any { ex -> rel.endsWith(ex) }
+        }
+    }
+    def licenseBlockComment = ~/(?s)\/\*.*?\*\//
+
+    tasks.register('applyLicenseHeaders') {
+        group = 'license'
+        description = 'Add or normalize the canonical Apache-2.0 license block at the end of every Java/Groovy source'
+        doLast {
+            def header = licenseHeaderFile.getText('UTF-8').replace('\r\n', '\n').trim()
+            int normalized = 0
+            int added = 0
+            licenseSources().each { f ->
+                def original = f.getText('UTF-8')
+                def body = original.replace('\r\n', '\n')
+                boolean hadHeader = body.contains(licenseMarker)
+                // Drop every existing license block comment, wherever it sits (top or bottom).
+                body = body.replaceAll(licenseBlockComment) { m -> m.contains(licenseMarker) ? '' : m }
+                body = body.replaceAll(/\n{3,}/, '\n\n').trim()
+                def result = body + '\n\n' + header + '\n'
+                if (result != original) {
+                    f.setText(result, 'UTF-8')
+                    if (hadHeader) { normalized++ } else { added++ }
+                }
+            }
+            logger.lifecycle("applyLicenseHeaders(${project.name}): normalized ${normalized}, added ${added}")
+        }
+    }
+
+    tasks.register('checkLicenseHeaders') {
+        group = 'verification'
+        description = 'Verify every Java/Groovy source ends with the canonical Apache-2.0 license block'
+        doLast {
+            def header = licenseHeaderFile.getText('UTF-8').replace('\r\n', '\n').trim()
+            def offenders = []
+            licenseSources().each { f ->
+                def text = f.getText('UTF-8').replace('\r\n', '\n').trim()
+                if (!text.endsWith(header)) {
+                    offenders << f.path
+                }
+            }
+            if (!offenders.isEmpty()) {
+                throw new GradleException(
+                        "Missing or non-canonical Apache-2.0 license header in ${offenders.size()} file(s):\n" +
+                                offenders.sort().collect { "  - $it" }.join('\n') +
+                                "\nRun './gradlew applyLicenseHeaders' to fix.")
+            }
+            logger.lifecycle("checkLicenseHeaders(${project.name}): OK")
+        }
+    }
+
     check {
+        dependsOn 'checkLicenseHeaders'
         finalizedBy jacocoTestReport // report is always generated after tests run
     }
     jacocoTestReport {

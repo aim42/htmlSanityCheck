@@ -34,7 +34,6 @@ class MissingLocalResourcesCheckerTest {
         checkLocalResources(indexPage)
     }
 
-
     @Test
     /**
      * a "complex" local reference is an anchor of the form <a href="dir/file.html#anchor>...
@@ -43,7 +42,6 @@ class MissingLocalResourcesCheckerTest {
         def (File indexFile, nestedFile, String fname, File rootDir, File subDir) = createNestedTempDirWithFile()
         indexFile << """<a href="subdir/$fname#anchor">link to local resource"</a></body></html>"""
         assertTrue("newly created html file exists", indexFile.exists())
-
 
         HtmlPage indexPage = new HtmlPage(indexFile)
         // pageToCheck shall contain ONE local resource / local-reference
@@ -87,7 +85,6 @@ class MissingLocalResourcesCheckerTest {
         assertEquals("expected zero checks", 0, collector.nrOfItemsChecked)
     }
 
-
     @Test
     void testReferenceToLocalFileIsChecked() {
         String HTML = """${HtmlConst.HTML_HEAD}
@@ -107,7 +104,6 @@ class MissingLocalResourcesCheckerTest {
         int expectedFindings = 2
         assertEquals("expected $expectedFindings findings", expectedFindings, collector.nrOfProblems())
     }
-
 
     /*
     helper to created nested directory structure
@@ -176,23 +172,19 @@ class MissingLocalResourcesCheckerTest {
     }
 }
 
+/*======================================================================
+ Copyright Gernot Starke and aim42 contributors
 
-/************************************************************************
- * This is free software - without ANY guarantee!
- *
- *
- * Copyright Dr. Gernot Starke and aim42 contributors
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *   http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- *
- *********************************************************************** */
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+ http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
+ either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+ ======================================================================*/

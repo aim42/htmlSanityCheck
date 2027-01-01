@@ -154,9 +154,7 @@ class ImageMapParserSpec extends Specification {
         // 1 area in named map, 2 in other
         1         | "mymap" | ONE_IMG_ONE_MAP_ONE_AREA
 
-
     }
-
 
     // find the area-tags within a named imageMap
     def "find all hrefs within map"(int nrOfHrefs, String mapName, String htmlBody, List<String> hrefs) {
@@ -198,7 +196,6 @@ class ImageMapParserSpec extends Specification {
     <area shape="rect" coords="0,0,1,1" href="#test1" >
 </map> """
 
-
     private static final String TWO_IMAGE_TWO_MAPS =
             """<img src="image.jpg" usemap="#yourmap">
 <map name="yourmap">
@@ -213,7 +210,6 @@ class ImageMapParserSpec extends Specification {
 
     private static final String ONE_IMAGE_NO_MAP =
             """<img src="image.jpg" usemap="#yourmap">  """
-
 
     private static final String FOUR_IMAGES_THREE_MAPS =
             """<img src="image1.jpg" usemap="#map1">
@@ -233,25 +229,21 @@ class ImageMapParserSpec extends Specification {
 <img src="image4.jpg" usemap="#map4">
 """
 
-
 }
 
-/************************************************************************
- * This is free software - without ANY guarantee!
- *
- *
- * Copyright 2013, Dr. Gernot Starke, arc42.org
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *   http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- *
- *********************************************************************** */
+/*======================================================================
+ Copyright Gernot Starke and aim42 contributors
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+ http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
+ either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+ ======================================================================*/

@@ -12,7 +12,6 @@ import static org.junit.Assert.assertEquals
 
 // see end-of-file for license information
 
-
 class SingleCheckResultsTest {
 
     final String whatIsCheckedMessage = "A Headline for Testing Purpose"
@@ -47,7 +46,6 @@ class SingleCheckResultsTest {
 
         assertEquals(expected + "zero findings",
                 0, checkingResults.nrOfProblems())
-
 
     }
 
@@ -87,7 +85,6 @@ class SingleCheckResultsTest {
 
         SingleCheckResults checkingResults = checker.performCheck( htmlPage )
 
-
         int expected = 2
         int actual = checkingResults.nrOfItemsChecked
 
@@ -108,7 +105,6 @@ class SingleCheckResultsTest {
         assertEquals("expected \"/images/test_xyz_uvw.jpg\" as finding",
                 expectedImageSrc, actualFinding)
 
-
     }
 
 }
@@ -124,10 +120,8 @@ class SingleCheckResultsTest {
 
  Unless required by applicable law or agreed to in writing, software
  distributed under the License is distributed on an
- "AS IS" BASIS,WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
  either express or implied.
  See the License for the specific language governing permissions and
  limitations under the License.
  ======================================================================*/
-
-

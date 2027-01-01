@@ -32,7 +32,6 @@ public class ImageMapChecker extends Checker {
     private List<String> listOfIds;
     private HtmlPage pageToCheck;
 
-
     public ImageMapChecker(Configuration pConfig) {
         super(pConfig);
     }
@@ -99,7 +98,6 @@ check for duplicate map names
                         getCheckingResults().addFinding(
                                 new Finding(mapNames.stream().filter(name2 -> name2.equals(mapName)).count() + " imagemaps with identical name \"" + mapName + "\" exist.")));
 
-
     }
 
     /*
@@ -157,7 +155,6 @@ TODO: remove duplication to BrokenCrossReferencesChecker
         // strip href of its leading "#"
         String linkTarget = (href.startsWith("#")) ? href.substring(1) : href;
 
-
         if (!listOfIds.contains(linkTarget)) {
 
             // we found a broken link!
@@ -192,3 +189,20 @@ TODO: remove duplication to BrokenCrossReferencesChecker
 
     }
 }
+
+/*======================================================================
+ Copyright Gernot Starke and aim42 contributors
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+ http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
+ either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+ ======================================================================*/

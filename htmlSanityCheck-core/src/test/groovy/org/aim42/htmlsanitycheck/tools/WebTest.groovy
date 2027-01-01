@@ -7,7 +7,6 @@ import static org.junit.Assert.assertTrue
 
 // see end-of-file for license information
 
-
 class WebTest {
 
     private static final AIM = "aim42.org"
@@ -28,7 +27,6 @@ class WebTest {
         assertFalse("$fileURL is file-url but not remote-url",
                 actual)
 
-
     }
 
     @Test
@@ -38,7 +36,6 @@ class WebTest {
         assertTrue("$httpURL shall be recognized as remote url but wasn't", actual)
 
     }
-
 
     @Test
     void testRemoteURLs() {
@@ -78,7 +75,6 @@ class WebTest {
 
     }
 
-
     @Test
     void testLocalResources() {
         List<String> locals = ["file://test.html", "test.html", "./test.html",
@@ -92,7 +88,6 @@ class WebTest {
         locals.each { it ->
             assertTrue("$it not recognized as local resource", Web.isLocalResource(it))
         }
-
 
         List<String> remotes = ["http://google.com", "mailto:/hello@example.com",
                                 "ftp://file.html", "https://github.com"]
@@ -145,7 +140,6 @@ class WebTest {
                     Web.isCrossReference(path))
         }
 
-
     }
 
     // tag::GenericURIExample[]
@@ -167,25 +161,21 @@ class WebTest {
     }
     // end::GenericURIExample[]
 
-
 }
-/************************************************************************
- * This is free software - without ANY guarantee!
- *
- *
- * Copyright 2013, Dr. Gernot Starke, arc42.org
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *   http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- *
- *********************************************************************** */
 
+/*======================================================================
+ Copyright Gernot Starke and aim42 contributors
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+ http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
+ either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+ ======================================================================*/

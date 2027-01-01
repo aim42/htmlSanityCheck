@@ -11,18 +11,14 @@ import static org.junit.Assert.assertTrue
 
 class HtmlParserTest {
 
-
     final static String LOCAL_IMG_SRC = "images/test_xyz_uvw.jpg"
     final static String REMOTE_IMG_SRC = "https://www.google.com/images/srpr/logo11w.png"
-
-
 
     final String HTML_WITH_IMG_TAG =
           """${HtmlConst.HTML_HEAD}
               <body>
                    <img src="$LOCAL_IMG_SRC" >
               ${HtmlConst.HTML_END}"""
-
 
     @Test
     void testBasicParser() {
@@ -43,7 +39,6 @@ class HtmlParserTest {
         assertTrue("parsed basic html doc contains body", actual)
     }
 
-
     @Test
     void testGetSrcAttributeFromImageTag() {
 
@@ -58,7 +53,6 @@ class HtmlParserTest {
         assertEquals("src-path $LOCAL_IMG_SRC expected but got $actual",
                 expected, actual)
     }
-
 
     @Test
     void testGetSrcAttributeFromRemoteImageTag() {
@@ -89,7 +83,6 @@ class HtmlParserTest {
             <a href="#local"></a>
          ${HtmlConst.HTML_END}"""
 
-
         HtmlPage htmlPage = new HtmlPage( HTML )
         List<String> hrefs = htmlPage.getAllHrefStrings()
 
@@ -102,12 +95,10 @@ class HtmlParserTest {
 
         assertTrue( "expect \"#local\" to be contained in hrefs, but wasn't", hrefs.contains("#local"))
 
-
-
     }
 }
 
-/*=============================================================
+/*======================================================================
  Copyright Gernot Starke and aim42 contributors
 
  Licensed under the Apache License, Version 2.0 (the "License");
@@ -118,8 +109,8 @@ class HtmlParserTest {
 
  Unless required by applicable law or agreed to in writing, software
  distributed under the License is distributed on an
- "AS IS" BASIS,WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
  either express or implied.
  See the License for the specific language governing permissions and
  limitations under the License.
- =============================================================*/
+ ======================================================================*/

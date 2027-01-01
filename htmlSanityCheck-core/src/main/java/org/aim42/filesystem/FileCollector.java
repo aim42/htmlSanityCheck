@@ -122,7 +122,7 @@ public class FileCollector {
     }
 }
 
-/*========================================================================
+/*======================================================================
  Copyright Gernot Starke and aim42 contributors
 
  Licensed under the Apache License, Version 2.0 (the "License");
@@ -137,5 +137,4 @@ public class FileCollector {
  either express or implied.
  See the License for the specific language governing permissions and
  limitations under the License.
- ========================================================================*/
-
+ ======================================================================*/

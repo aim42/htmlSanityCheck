@@ -11,7 +11,6 @@ class SuggesterSpec extends Specification {
 
     private List<String> suggestions
 
-
     void setup() {
         options = Arrays.asList(
                 "Abomasnow", "Abra", "Absol", "Accelgor", "Aerodactyl", "Aggron",
@@ -41,7 +40,6 @@ class SuggesterSpec extends Specification {
         singleSuggestion == "Bastiodon"
     }
 
-
     def "Determine Multiple Suggestions"() {
         given:
         target = "Bastodon"
@@ -57,7 +55,6 @@ class SuggesterSpec extends Specification {
         multipleSuggestion.get(0) == "Bastiodon"
         multipleSuggestion.get(1) == "Baltoy"
     }
-
 
     def "Find No Suggestion In Empty Option List"() {
         given:
@@ -110,7 +107,6 @@ class SuggesterSpec extends Specification {
         multipleSuggestion.get(1) == secondSuggestion
     }
 
-
     // test behavior of suggesting image file names
     // with strings of different length
     def "image filename suggester test"() {
@@ -136,22 +132,19 @@ class SuggesterSpec extends Specification {
     }
 }
 
-/************************************************************************
- * This is free software - without ANY guarantee!
- *
- *
- * Copyright Dr. Gernot Starke, arc42.org
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *   http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- *
- *********************************************************************** */
+/*======================================================================
+ Copyright Gernot Starke and aim42 contributors
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+ http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
+ either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+ ======================================================================*/

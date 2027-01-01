@@ -14,7 +14,6 @@ import static org.junit.Assert.assertEquals
 
 class BrokenCrossReferenceCheckerSuggestionTest {
 
-
         private final static String HTMLHEAD = "<html><head></head><body>"
 
         Checker brokenCrossRefChecker
@@ -25,7 +24,6 @@ class BrokenCrossReferenceCheckerSuggestionTest {
         public void setUp() {
             collector = new SingleCheckResults()
         }
-
 
         @Test
         public void testBrokenInternalLinkGoodSuggestion() {
@@ -39,7 +37,6 @@ class BrokenCrossReferenceCheckerSuggestionTest {
                    <h2 id="zzz">zzz Improvement</h3>
                    <h2 id="uuu">uuu Improvement</h3>
                    <h2 id="bbb">bbb Improvement</h3>
-
 
               </body>
            </html>'''
@@ -64,7 +61,6 @@ class BrokenCrossReferenceCheckerSuggestionTest {
 
         }
 
-
     @Test
     public void testBrokenInternalLinkWithoutSuggestion() {
         String HTML_WITH_A_TAGS_AND_ID = '''
@@ -86,7 +82,6 @@ class BrokenCrossReferenceCheckerSuggestionTest {
         String expected = "link target \"aim42\" missing"
         String message = "expeted $expected"
 
-
         // checker shall determine no as suggestion
         assertEquals("no suggestion expected", 0, onlyFinding.suggestions.size())
 
@@ -94,23 +89,19 @@ class BrokenCrossReferenceCheckerSuggestionTest {
 
 }
 
-/************************************************************************
- * This is free software - without ANY guarantee!
- *
- *
- * Copyright Dr. Gernot Starke, arc42.org
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *   http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- *
- *********************************************************************** */
+/*======================================================================
+ Copyright Gernot Starke and aim42 contributors
 
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+ http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
+ either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+ ======================================================================*/
