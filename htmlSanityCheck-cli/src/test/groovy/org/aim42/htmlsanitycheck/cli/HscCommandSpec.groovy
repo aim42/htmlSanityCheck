@@ -146,4 +146,36 @@ class HscCommandSpec extends Specification {
         result.toString().contains("<div class=\"infoBox failures\" id=\"successRate\"><div class=\"percent\">0%</div>successful</div>\n")
     }
 
+    def "test invalid HTML with --fail-on-errors requests a non-zero exit"() {
+        given:
+        htmlFile << INVALID_HTML
+        SecurityManager originalSecurityManager = System.getSecurityManager()
+        NoExitSecurityMock mockSecurityManager = new NoExitSecurityMock(originalSecurityManager)
+        System.setSecurityManager(mockSecurityManager)
+        String[] args = ["--fail-on-errors", "-r", testResultsDir.root, testProjectDir.root]
+
+        when:
+        HscCommand.main(args)
+
+        then: "findings are present, so hsc requests a non-zero exit and reports them"
+        mockSecurityManager.exitCalled == 1
+        errContent.toString().contains("error(s) on all checked pages")
+        new File(testResultsDir.root, 'index.html').exists()
+    }
+
+    def "test valid HTML with --fail-on-errors does not exit"() {
+        given:
+        htmlFile << VALID_HTML
+        SecurityManager originalSecurityManager = System.getSecurityManager()
+        NoExitSecurityMock mockSecurityManager = new NoExitSecurityMock(originalSecurityManager)
+        System.setSecurityManager(mockSecurityManager)
+        String[] args = ["--fail-on-errors", "-e", "^.*\\.invalid.*", "-r", testResultsDir.root, testProjectDir.root]
+
+        when:
+        HscCommand.main(args)
+
+        then: "no findings, so no exit is requested"
+        mockSecurityManager.exitCalled == 0
+    }
+
 }
