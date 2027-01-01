@@ -5,8 +5,11 @@ import org.aim42.htmlsanitycheck.ConfigurationTestHelper
 import org.aim42.htmlsanitycheck.collect.SingleCheckResults
 import org.aim42.htmlsanitycheck.html.HtmlConst
 import org.aim42.htmlsanitycheck.html.HtmlPage
+import spock.lang.IgnoreIf
 import spock.lang.Rollup
 import spock.lang.Specification
+
+import java.nio.file.Files
 
 class MissingLocalResourcesCheckerSpec extends Specification {
     Checker missingLocalResourcesChecker
@@ -114,6 +117,82 @@ class MissingLocalResourcesCheckerSpec extends Specification {
 
         cleanup: "delete temp directory and special file"
         specialFile?.delete()
+        tempDir?.deleteDir()
+    }
+
+    /**
+     * Regression test for GitHub issue #273
+     * (https://github.com/aim42/htmlSanityCheck/issues/273):
+     * a link to a directory that is a symbolic link to a real directory
+     * containing an index file must NOT be reported as a missing local
+     * resource. java.io.File.exists()/isDirectory() follow symlinks, so
+     * the symlinked directory should resolve like a regular directory.
+     *
+     * Guarded for Windows, where Files.createSymbolicLink requires
+     * elevated privileges (just like the mkfifo-based test above is
+     * guarded to Unix-like systems).
+     */
+    @IgnoreIf({ System.getProperty("os.name").toLowerCase().contains("win") })
+    def "symbolic link to directory with index file is not reported as missing"() {
+        given: "a temp directory with a real target directory containing index.html"
+        File tempDir = File.createTempDir()
+
+        // the real target directory plus its index.html
+        File targetDir = new File(tempDir, "api-target")
+        targetDir.mkdir()
+        new File(targetDir, "index.html") << HtmlConst.HTML_HEAD + HtmlConst.HTML_END
+
+        and: "a symbolic link 'api' pointing to the target directory"
+        File symlinkDir = new File(tempDir, "api")
+        Files.createSymbolicLink(symlinkDir.toPath(), targetDir.toPath())
+
+        and: "an index.html linking to the symlinked directory"
+        String HTML = """$HtmlConst.HTML_HEAD <a href="api/">api docs</a> $HtmlConst.HTML_END"""
+        File mainFile = new File(tempDir, "index.html") << HTML
+
+        ConfigurationTestHelper.setSourceConfiguration(myConfig, tempDir, [mainFile] as Set)
+        missingLocalResourcesChecker = new MissingLocalResourcesChecker(myConfig)
+        htmlPage = new HtmlPage(mainFile)
+
+        when: "the page with a link to the symlinked directory is checked"
+        collector = missingLocalResourcesChecker.performCheck(htmlPage)
+
+        then: "no problem is reported, the symlink resolves to the real directory"
+        collector.nrOfProblems() == 0
+
+        cleanup:
+        tempDir?.deleteDir()
+    }
+
+    /**
+     * Regression test for GitHub issue #273: a link to a regular file that
+     * is a symbolic link to a real file must NOT be reported as missing.
+     */
+    @IgnoreIf({ System.getProperty("os.name").toLowerCase().contains("win") })
+    def "symbolic link to regular file is not reported as missing"() {
+        given: "a temp directory with a real target file"
+        File tempDir = File.createTempDir()
+        File targetFile = new File(tempDir, "real.html") << HtmlConst.HTML_HEAD + HtmlConst.HTML_END
+
+        and: "a symbolic link 'linked.html' pointing to the target file"
+        File symlinkFile = new File(tempDir, "linked.html")
+        Files.createSymbolicLink(symlinkFile.toPath(), targetFile.toPath())
+
+        and: "an index.html linking to the symlinked file"
+        String HTML = """$HtmlConst.HTML_HEAD <a href="linked.html">linked page</a> $HtmlConst.HTML_END"""
+        File mainFile = new File(tempDir, "index.html") << HTML
+
+        ConfigurationTestHelper.setSourceConfiguration(myConfig, tempDir, [mainFile] as Set)
+        missingLocalResourcesChecker = new MissingLocalResourcesChecker(myConfig)
+        htmlPage = new HtmlPage(mainFile)
+
+        when: "the page with a link to the symlinked file is checked"
+        collector = missingLocalResourcesChecker.performCheck(htmlPage)
+
+        then: "no problem is reported, the symlink resolves to the real file"
+        collector.nrOfProblems() == 0
+
+        cleanup:
         tempDir?.deleteDir()
     }
 }
