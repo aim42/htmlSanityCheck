@@ -4,7 +4,6 @@ import org.aim42.htmlsanitycheck.collect.Finding
 import org.aim42.htmlsanitycheck.collect.PerRunResults
 import org.aim42.htmlsanitycheck.collect.SingleCheckResults
 import org.aim42.htmlsanitycheck.collect.SinglePageResults
-import org.junit.After
 import org.junit.Before
 import org.junit.Test
 
@@ -16,21 +15,22 @@ import static org.junit.Assert.assertTrue
 
 class ConsoleReporterTest {
 
-    private final ByteArrayOutputStream outContent = new ByteArrayOutputStream()
-    private final PrintStream originalOut = System.out
-
     Finding singleFinding
     SingleCheckResults singleCheckResults
     SinglePageResults singlePageResults
     PerRunResults runResults
 
-    Reporter reporter
+    ConsoleReporter reporter
 
     String whatToExpect
 
+    // rendered content produced by the reporter, without any console side-effect
+    private String rendered() {
+        String.join(System.lineSeparator(), reporter.renderedLines)
+    }
+
     @Before
     void setUp() {
-        System.setOut(new PrintStream(outContent))
         singleCheckResults = new SingleCheckResults()
         singleFinding = new Finding("")
         singlePageResults = new SinglePageResults()
@@ -45,7 +45,7 @@ class ConsoleReporterTest {
     void testInitReport() {
         reporter.initReport()
         String expectedOutput = "********* HTML Sanity Check findings report *********"
-        assertTrue(outContent.toString().contains(expectedOutput))
+        assertTrue(rendered().contains(expectedOutput))
     }
 
     @Test
@@ -65,11 +65,11 @@ class ConsoleReporterTest {
         String expectedOutput4 = "found 1 issue, 0% successful."
         String expectedOutput5 = String.join("", Collections.nCopies(50, "-"))
 
-        assertTrue(outContent.toString().contains(expectedOutput1))
-        assertTrue(outContent.toString().contains(expectedOutput2))
-        assertTrue(outContent.toString().contains(expectedOutput3))
-        assertTrue(outContent.toString().contains(expectedOutput4))
-        assertTrue(outContent.toString().contains(expectedOutput5))
+        assertTrue(rendered().contains(expectedOutput1))
+        assertTrue(rendered().contains(expectedOutput2))
+        assertTrue(rendered().contains(expectedOutput3))
+        assertTrue(rendered().contains(expectedOutput4))
+        assertTrue(rendered().contains(expectedOutput5))
     }
 
     @Test
@@ -92,10 +92,10 @@ class ConsoleReporterTest {
         String expectedOutput3 = "page title : Test Page"
         String expectedOutput4 = "page size  : 1000 bytes"
 
-        assertTrue(outContent.toString().contains(expectedOutput1))
-        assertTrue(outContent.toString().contains(expectedOutput2))
-        assertTrue(outContent.toString().contains(expectedOutput3))
-        assertTrue(outContent.toString().contains(expectedOutput4))
+        assertTrue(rendered().contains(expectedOutput1))
+        assertTrue(rendered().contains(expectedOutput2))
+        assertTrue(rendered().contains(expectedOutput3))
+        assertTrue(rendered().contains(expectedOutput4))
     }
 
     @Test
@@ -106,7 +106,7 @@ class ConsoleReporterTest {
         // Check the output
         String expectedOutput = String.join("", Collections.nCopies(50, "="))
 
-        assertTrue(outContent.toString().contains(expectedOutput))
+        assertTrue(rendered().contains(expectedOutput))
     }
 
     @Test
@@ -131,12 +131,12 @@ class ConsoleReporterTest {
         String expectedOutput5 = "1 Test Target found.\n"
         String expectedOutput6 = "Test Remark"
 
-        assertTrue(outContent.toString().contains(expectedOutput1))
-        assertTrue(outContent.toString().contains(expectedOutput2))
-        assertTrue(outContent.toString().contains(expectedOutput3))
-        assertTrue(outContent.toString().contains(expectedOutput4))
-        assertTrue(outContent.toString().contains(expectedOutput5))
-        assertTrue(outContent.toString().contains(expectedOutput6))
+        assertTrue(rendered().contains(expectedOutput1))
+        assertTrue(rendered().contains(expectedOutput2))
+        assertTrue(rendered().contains(expectedOutput3))
+        assertTrue(rendered().contains(expectedOutput4))
+        assertTrue(rendered().contains(expectedOutput5))
+        assertTrue(rendered().contains(expectedOutput6))
     }
 
     @Test
@@ -158,8 +158,8 @@ class ConsoleReporterTest {
         String expectedOutput1 = finding.toString()
         String expectedOutput2 = String.join("", Collections.nCopies(50, "-"))
 
-        assertTrue(outContent.toString().contains(expectedOutput1))
-        assertTrue(outContent.toString().contains(expectedOutput2))
+        assertTrue(rendered().contains(expectedOutput1))
+        assertTrue(rendered().contains(expectedOutput2))
     }
 
     @Test
@@ -170,7 +170,7 @@ class ConsoleReporterTest {
         // Check the output
         String expectedOutput = "thanx for using HtmlSanityChecker."
 
-        assertTrue(outContent.toString().contains(expectedOutput))
+        assertTrue(rendered().contains(expectedOutput))
     }
 
     @Test
@@ -296,11 +296,5 @@ class ConsoleReporterTest {
         SinglePageResults spr = new SinglePageResults()
         spr.addResultsForSingleCheck(scr)
         reporter.addCheckingResultsForOnePage(spr)
-    }
-
-    // reset the System.out after the test
-    @After
-    void restoreStreams() {
-        System.setOut(originalOut)
     }
 }
