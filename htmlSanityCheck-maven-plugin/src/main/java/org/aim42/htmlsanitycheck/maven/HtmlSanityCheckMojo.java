@@ -6,6 +6,7 @@ import org.aim42.htmlsanitycheck.MisconfigurationException;
 import org.aim42.htmlsanitycheck.check.AllCheckers;
 import org.aim42.htmlsanitycheck.check.Checker;
 import org.aim42.htmlsanitycheck.collect.PerRunResults;
+import org.aim42.filesystem.FileCollector;
 import org.apache.maven.plugin.AbstractMojo;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
@@ -316,7 +317,7 @@ public class HtmlSanityCheckMojo extends AbstractMojo {
         // (same pattern as Gradle plugin and CLI)
         Set<File> documentsToCheck = sourceDocuments;
         if (documentsToCheck == null && sourceDir != null) {
-            documentsToCheck = findHtmlFiles(sourceDir);
+            documentsToCheck = FileCollector.getAllHtmlFilesFromDirectory(sourceDir);
         }
 
         Configuration result = Configuration.builder()
@@ -354,33 +355,6 @@ public class HtmlSanityCheckMojo extends AbstractMojo {
         }
 
         return result;
-    }
-
-    /**
-     * Recursively finds all HTML files in the given directory.
-     * Searches for files with .html and .htm extensions.
-     *
-     * @param directory the directory to search
-     * @return set of HTML files found
-     */
-    private Set<File> findHtmlFiles(File directory) {
-        Set<File> htmlFiles = new HashSet<>();
-        if (directory == null || !directory.exists() || !directory.isDirectory()) {
-            return htmlFiles;
-        }
-
-        File[] files = directory.listFiles();
-        if (files != null) {
-            for (File file : files) {
-                if (file.isDirectory()) {
-                    // Recursively search subdirectories
-                    htmlFiles.addAll(findHtmlFiles(file));
-                } else if (file.isFile() && (file.getName().endsWith(".html") || file.getName().endsWith(".htm"))) {
-                    htmlFiles.add(file);
-                }
-            }
-        }
-        return htmlFiles;
     }
 }
 
