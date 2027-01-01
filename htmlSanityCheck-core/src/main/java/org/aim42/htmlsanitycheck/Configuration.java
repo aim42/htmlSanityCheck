@@ -138,14 +138,6 @@ public class Configuration {
     }
 
     /**
-     * Convenience method for simplified testing
-     */
-    public synchronized void setSourceConfiguration(final File sourceDir, final Set<File> sourceDocuments) {
-        this.sourceDir = sourceDir;
-        this.sourceDocuments = sourceDocuments;
-    }
-
-    /**
      * Overrides httpSuccessCodes configuration
      */
     public void overrideHttpSuccessCodes(Set<Integer> additionalSuccessCodes) {

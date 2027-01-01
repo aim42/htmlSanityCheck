@@ -1,6 +1,7 @@
 package org.aim42.htmlsanitycheck.check
 
 import org.aim42.htmlsanitycheck.Configuration
+import org.aim42.htmlsanitycheck.ConfigurationTestHelper
 import org.aim42.htmlsanitycheck.collect.SingleCheckResults
 import org.aim42.htmlsanitycheck.html.HtmlConst
 import org.aim42.htmlsanitycheck.html.HtmlPage
@@ -43,7 +44,7 @@ class MissingLocalResourcesCheckerSpec extends Specification {
         File exampleFile = new File(d1, "example.html") << HtmlConst.HTML_HEAD + HtmlConst.HTML_END
 
         // 4.) configure checker with temp directory
-        myConfig.setSourceConfiguration(d1, [exampleFile] as Set)
+        ConfigurationTestHelper.setSourceConfiguration(myConfig, d1, [exampleFile] as Set)
         missingLocalResourcesChecker = new MissingLocalResourcesChecker(myConfig)
 
         // 5.)
@@ -101,7 +102,7 @@ class MissingLocalResourcesCheckerSpec extends Specification {
 
         File mainFile = new File(tempDir, "index.html") << HTML
 
-        myConfig.setSourceConfiguration(tempDir, [specialFile] as Set)
+        ConfigurationTestHelper.setSourceConfiguration(myConfig, tempDir, [specialFile] as Set)
         missingLocalResourcesChecker = new MissingLocalResourcesChecker(myConfig)
         htmlPage = new HtmlPage(mainFile)
 

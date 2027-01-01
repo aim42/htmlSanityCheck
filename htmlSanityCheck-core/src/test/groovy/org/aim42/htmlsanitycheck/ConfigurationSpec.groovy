@@ -86,7 +86,7 @@ class ConfigurationSpec extends Specification {
         htmlFile = new File(tempDir, "a.html") << HTML_HEADER
 
         when: "we create a configuration with this single file"
-        myConfig.setSourceConfiguration(tempDir, [htmlFile] as Set)
+        ConfigurationTestHelper.setSourceConfiguration(myConfig, tempDir, [htmlFile] as Set)
         myConfig.validate()
 
         then:
@@ -106,7 +106,7 @@ class ConfigurationSpec extends Specification {
     def "configuring file #srcDocs in directory #srcDocs is absurd"() {
 
         given: "configuration with #srcDir and #srcDocs"
-        myConfig.setSourceConfiguration(srcDir, srcDocs as Set)
+        ConfigurationTestHelper.setSourceConfiguration(myConfig, srcDir, srcDocs as Set)
 
         when: "configuration is validated..."
         myConfig.validate()

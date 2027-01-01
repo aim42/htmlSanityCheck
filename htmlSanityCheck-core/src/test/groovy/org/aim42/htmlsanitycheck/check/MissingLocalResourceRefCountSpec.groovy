@@ -2,6 +2,7 @@ package org.aim42.htmlsanitycheck.check
 
 import groovy.util.logging.Slf4j
 import org.aim42.htmlsanitycheck.Configuration
+import org.aim42.htmlsanitycheck.ConfigurationTestHelper
 import org.aim42.htmlsanitycheck.collect.SingleCheckResults
 import org.aim42.htmlsanitycheck.html.HtmlConst
 import org.aim42.htmlsanitycheck.html.HtmlPage
@@ -53,7 +54,7 @@ class MissingLocalResourceRefCountSpec extends Specification {
 
         HtmlPage htmlPage = new HtmlPage(tmpHtmlFile)
 
-        myConfig.setSourceConfiguration(tmpDir, [tmpHtmlFile] as Set)
+        ConfigurationTestHelper.setSourceConfiguration(myConfig, tmpDir, [tmpHtmlFile] as Set)
 
         when:
         def missingLocalResourcesChecker = new MissingLocalResourcesChecker(myConfig)
