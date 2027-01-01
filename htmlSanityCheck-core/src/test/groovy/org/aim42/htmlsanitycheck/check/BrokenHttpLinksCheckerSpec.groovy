@@ -165,9 +165,13 @@ class BrokenHttpLinksCheckerSpec extends Specification {
     }
 
     def "bad amazon link is identified as problem"() {
-        given: "an HTML page with a single (good) amazon link"
-        String badAmazonLink = "https://localhost:$port/dp/4242424242"
-        String HTML = """$HtmlConst.HTML_HEAD 
+        given: "an HTML page with a single (bad) amazon link whose server answers 503"
+        // issue #316: this case used to point at the live www.amazon.com, which
+        // answers 503 in GitHub CI but 200 + captcha locally (and varies by
+        // User-Agent), so the test passed in CI and failed locally. It now points
+        // at a WireMock-stubbed endpoint that deterministically returns 503.
+        String badAmazonLink = "http://localhost:$port/503"
+        String HTML = """$HtmlConst.HTML_HEAD
                 <a href="${badAmazonLink}">Amazon</a>
                 $HtmlConst.HTML_END """
 
