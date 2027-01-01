@@ -1,6 +1,7 @@
 package org.aim42.htmlsanitycheck.check
 
 import org.aim42.htmlsanitycheck.Configuration
+import org.aim42.htmlsanitycheck.ConfigurationTestHelper
 import org.aim42.htmlsanitycheck.collect.SingleCheckResults
 import org.aim42.htmlsanitycheck.html.HtmlConst
 import org.aim42.htmlsanitycheck.html.HtmlPage
@@ -29,7 +30,7 @@ class MissingLocalResourcesCheckerTest {
 
         HtmlPage indexPage = new HtmlPage(indexFile)
 
-        myConfig.setSourceConfiguration(rootDir, [indexFile] as Set)
+        ConfigurationTestHelper.setSourceConfiguration(myConfig, rootDir, [indexFile] as Set)
         checkLocalResources(indexPage)
     }
 
@@ -53,7 +54,7 @@ class MissingLocalResourcesCheckerTest {
         String localReference = indexPage.getAllHrefStrings().first()
         assertEquals("expected subdir/fname#anchor", "subdir/$fname#anchor".toString(), localReference)
 
-        myConfig.setSourceConfiguration(rootDir, [indexFile] as Set)
+        ConfigurationTestHelper.setSourceConfiguration(myConfig, rootDir, [indexFile] as Set)
         checkLocalResources(indexPage)
 
         HtmlPage nestedPage = new HtmlPage(nestedFile)
@@ -97,7 +98,7 @@ class MissingLocalResourcesCheckerTest {
 
         HtmlPage indexPage = new HtmlPage(HTML)
 
-        myConfig.setSourceConfiguration(new File("."), [] as Set)
+        ConfigurationTestHelper.setSourceConfiguration(myConfig, new File("."), [] as Set)
         MissingLocalResourcesChecker missingLocalResourcesChecker = new MissingLocalResourcesChecker(myConfig)
         SingleCheckResults collector = missingLocalResourcesChecker.performCheck(indexPage)
 
@@ -151,7 +152,7 @@ class MissingLocalResourcesCheckerTest {
 <body><p><a href="/files/doc.pdf" /></p></body>
 </html>"""
 
-        myConfig.setSourceConfiguration(tempFolder, [htmlFile] as Set)
+        ConfigurationTestHelper.setSourceConfiguration(myConfig, tempFolder, [htmlFile] as Set)
         HtmlPage indexPage = new HtmlPage(htmlFile)
 
         int nrOfLocalReferences = indexPage.getAllHrefStrings().size()

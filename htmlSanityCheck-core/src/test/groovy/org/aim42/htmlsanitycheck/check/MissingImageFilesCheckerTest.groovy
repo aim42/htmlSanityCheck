@@ -3,6 +3,7 @@
 package org.aim42.htmlsanitycheck.check
 
 import org.aim42.htmlsanitycheck.Configuration
+import org.aim42.htmlsanitycheck.ConfigurationTestHelper
 import org.aim42.htmlsanitycheck.collect.SingleCheckResults
 import org.aim42.htmlsanitycheck.html.HtmlElement
 import org.aim42.htmlsanitycheck.html.HtmlPage
@@ -79,7 +80,7 @@ class MissingImageFilesCheckerTest {
         List<HtmlElement> images = htmlPage.getAllImageTags()
         assertEquals( "expected 1 image", 1, images.size())
 
-        myConfig.setSourceConfiguration(new File(""), [] as Set)
+        ConfigurationTestHelper.setSourceConfiguration(myConfig, new File(""), [] as Set)
         checker = new MissingImageFilesChecker( myConfig)
 
         checkingResults = checker.performCheck( htmlPage )
@@ -111,7 +112,7 @@ class MissingImageFilesCheckerTest {
         htmlPage = new HtmlPage(HTML_WITH_IMAGE)
 
 
-        myConfig.setSourceConfiguration(tempImageFile.parentFile, [tempImageFile] as Set)
+        ConfigurationTestHelper.setSourceConfiguration(myConfig, tempImageFile.parentFile, [tempImageFile] as Set)
 
         checker = new MissingImageFilesChecker( myConfig)
         checkingResults = checker.performCheck( htmlPage )
@@ -141,7 +142,7 @@ class MissingImageFilesCheckerTest {
 
         assertNotNull("htmlpage must not be null", htmlPage )
 
-        myConfig.setSourceConfiguration(new File(imagesDir), [] as Set)
+        ConfigurationTestHelper.setSourceConfiguration(myConfig, new File(imagesDir), [] as Set)
         checker = new MissingImageFilesChecker( myConfig)
 
         checkingResults = checker.performCheck( htmlPage )
@@ -179,7 +180,7 @@ class MissingImageFilesCheckerTest {
         List<HtmlElement> images = htmlPage.getAllImageTags()
         assertEquals( "expected 1 image", 1, images.size())
 
-        myConfig.setSourceConfiguration(tempFolder, [] as Set)
+        ConfigurationTestHelper.setSourceConfiguration(myConfig, tempFolder, [] as Set)
         checker = new MissingImageFilesChecker( myConfig)
 
         checkingResults = checker.performCheck( htmlPage )
@@ -215,7 +216,7 @@ class MissingImageFilesCheckerTest {
         List<HtmlElement> images = htmlPage.getAllImageTags()
         assertEquals( "expected 1 image", 1, images.size())
 
-        myConfig.setSourceConfiguration(tempFolder, [] as Set)
+        ConfigurationTestHelper.setSourceConfiguration(myConfig, tempFolder, [] as Set)
         checker = new MissingImageFilesChecker( myConfig)
 
         checkingResults = checker.performCheck( htmlPage )
