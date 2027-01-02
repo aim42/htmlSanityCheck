@@ -114,7 +114,7 @@ class ImageFileCollectorSpec extends Specification {
         collectedFiles.size() == fnames.size()
 
         fnames.each { fname ->
-            collectedFileNames.contains( fname )
+            assert collectedFileNames.contains( fname )
         }
 
 
